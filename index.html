@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>こどもの熱型表 - この子の平熱がわかる体温グラフ</title>
+<style>
+  :root {
+    --bg: #f2f9f7;
+    --card: #ffffff;
+    --primary: #2a9d8f;
+    --primary-dark: #1f7a6f;
+    --primary-light: #e0f4f1;
+    --accent: #f4a261;
+    --danger: #e76f51;
+    --danger-light: #fdece8;
+    --warn-light: #fef5e7;
+    --text: #263238;
+    --text-sub: #607d8b;
+    --border: #d5e8e4;
+    --radius: 16px;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 40px;
+  }
+  header {
+    background: linear-gradient(135deg, #2a9d8f, #3bb2a3);
+    color: #fff;
+    padding: 14px 16px 10px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 2px 8px rgba(42, 157, 143, 0.2);
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .app-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .btn-header {
+    background: rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 20px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .kid-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .kid-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .kid-tab {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    border: none;
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .kid-tab.active {
+    background: #fff;
+    color: var(--primary-dark);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  }
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: 0 2px 10px rgba(38, 50, 56, 0.05);
+    border: 1px solid var(--border);
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .status-card {
+    background: var(--primary-light);
+    border: 1.5px solid #9ad5cd;
+  }
+  .status-card.warn {
+    background: var(--warn-light);
+    border-color: #f6c88f;
+  }
+  .status-card.fever {
+    background: var(--danger-light);
+    border-color: #f2a996;
+  }
+  .status-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: var(--primary);
+    color: #fff;
+    margin-bottom: 6px;
+  }
+  .status-card.warn .status-badge { background: #e68a2e; }
+  .status-card.fever .status-badge { background: var(--danger); }
+  .status-msg {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0 0 4px;
+    color: var(--text);
+  }
+  .status-sub {
+    font-size: 12px;
+    color: var(--text-sub);
+    margin: 0 0 10px;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.82);
+    padding: 10px 12px;
+    border-radius: 12px;
+  }
+  .stat-item {
+    min-width: 0;
+    text-align: center;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-sub);
+    display: block;
+  }
+  .stat-val {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .form-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    align-items: stretch;
+  }
+  .form-group {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-sub);
+    margin-bottom: 4px;
+  }
+  input[type="number"],
+  input[type="date"],
+  input[type="time"],
+  input[type="text"],
+  textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 0 10px;
+    font-size: 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: #fafdfc;
+    color: var(--text);
+    font-family: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type="number"],
+  input[type="date"],
+  input[type="time"],
+  input[type="text"] {
+    height: 44px;
+  }
+  textarea {
+    padding: 10px;
+    line-height: 1.45;
+    resize: vertical;
+    min-height: 68px;
+  }
+  input:focus,
+  textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: #fff;
+  }
+  .temp-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .temp-input-wrap input {
+    font-size: 22px;
+    font-weight: 700;
+    text-align: center;
+    height: 48px;
+  }
+  .btn-step {
+    width: 44px;
+    height: 48px;
+    flex-shrink: 0;
+    border: 1.5px solid var(--border);
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-size: 18px;
+    font-weight: 700;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .btn-now {
+    height: 44px;
+    padding: 0 10px;
+    flex-shrink: 0;
+    border: 1.5px solid var(--border);
+    background: #f1f7f6;
+    color: var(--primary-dark);
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 10px;
+    cursor: pointer;
+    align-self: flex-end;
+  }
+  .memo-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .memo-chip {
+    background: #f1f7f6;
+    border: 1px solid var(--border);
+    color: var(--text-sub);
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 14px;
+    cursor: pointer;
+  }
+  .btn-primary {
+    width: 100%;
+    height: 48px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 4px;
+    box-shadow: 0 3px 8px rgba(42, 157, 143, 0.25);
+  }
+  .btn-primary:active {
+    background: var(--primary-dark);
+    transform: translateY(1px);
+  }
+  .graph-controls {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .btn-range {
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text-sub);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-range.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .custom-range-bar {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+    padding: 8px;
+    background: #f4faf9;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .custom-range-bar.open {
+    display: flex;
+  }
+  .custom-range-bar input[type="date"] {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    font-size: 13px;
+    padding: 0 6px;
+  }
+  .canvas-wrap {
+    width: 100%;
+    position: relative;
+  }
+  canvas {
+    width: 100%;
+    height: 230px;
+    display: block;
+    border-radius: 10px;
+    background: #fcfffe;
+  }
+  .graph-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--text-sub);
+    margin-top: 8px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .dot-normal { width: 8px; height: 8px; border-radius: 50%; background: #2a9d8f; }
+  .dot-warn { width: 8px; height: 8px; border-radius: 50%; background: #e68a2e; }
+  .dot-fever { width: 8px; height: 8px; border-radius: 50%; background: #e76f51; }
+  .line-avg { width: 14px; border-top: 2px dashed #2a9d8f; }
+  .zone-box { width: 12px; height: 10px; background: rgba(42, 157, 143, 0.16); border-radius: 2px; }
+  .point-tooltip {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: var(--primary-light);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--text);
+    min-height: 36px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .history-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #f9fcfb;
+    border: 1px solid var(--border);
+  }
+  .history-main {
+    min-width: 0;
+    flex: 1;
+  }
+  .history-top {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .history-temp {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--primary-dark);
+  }
+  .history-temp.warn { color: #d97719; }
+  .history-temp.fever { color: var(--danger); }
+  .history-dt {
+    font-size: 12px;
+    color: var(--text-sub);
+  }
+  .history-memo {
+    font-size: 12px;
+    color: var(--text);
+    margin-top: 4px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .history-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .btn-sm {
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .btn-sm.del {
+    color: var(--danger);
+    border-color: #f3c6bb;
+  }
+  .share-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .btn-outline {
+    width: 100%;
+    height: 44px;
+    background: #fff;
+    color: var(--primary-dark);
+    border: 1.5px solid var(--primary);
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .share-row {
+    display: flex;
+    gap: 8px;
+  }
+  .share-row .btn-outline {
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+  }
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 50;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open {
+    display: flex;
+  }
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    padding: 18px;
+    width: 100%;
+    max-width: 420px;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+  .modal-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 12px;
+    color: var(--primary-dark);
+  }
+  .modal-footer {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .modal-footer button {
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    border-radius: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .kid-manage-item {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+    align-items: center;
+  }
+  .kid-manage-item input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+  }
+  .setting-box {
+    background: #f4faf9;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 8px 0;
+  }
+  input[type="range"] {
+    flex: 1;
+    min-width: 0;
+    accent-color: var(--primary);
+  }
+  .preview-list {
+    font-size: 12px;
+    color: var(--text-sub);
+    line-height: 1.7;
+    margin: 6px 0 0;
+    padding-left: 16px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(38, 50, 56, 0.92);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 24px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+  }
+  footer {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-sub);
+    padding: 8px 16px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-top">
+    <h1 class="app-title">🌡️ こどもの熱型表</h1>
+    <div class="header-actions">
+      <button type="button" class="btn-header" onclick="openKidModal()">＋ お子さま</button>
+      <button type="button" class="btn-header" onclick="openSettingsModal()">⚙️ 設定</button>
+    </div>
+  </div>
+  <div class="kid-tabs" id="kidTabs"></div>
+</header>
+
+<main class="container">
+  <section class="card status-card" id="statusCard">
+    <span class="status-badge" id="statusBadge">平熱チェック</span>
+    <p class="status-msg" id="statusMsg">最初の体温を記録してみよう！</p>
+    <p class="status-sub" id="statusSub">記録が増えるほど、この子専用の「いつもの平熱」が育ちます</p>
+    <div class="stats-grid">
+      <div class="stat-item">
+        <span class="stat-label">この子の平熱平均</span>
+        <span class="stat-val" id="statMean">--.- ℃</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">いつもの平熱ゾーン</span>
+        <span class="stat-val" id="statRange">--.- 〜 --.- ℃</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">
+      <span>📝 体温を記録する</span>
+      <span id="autoTimeHint" style="font-size:11px; font-weight:400; color:var(--text-sub);">※現在時刻を自動セット中</span>
+    </h2>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="inputTemp">体温 (℃)</label>
+        <div class="temp-input-wrap">
+          <button type="button" class="btn-step" onclick="stepTemp(-0.1)">－</button>
+          <input type="number" id="inputTemp" step="0.1" min="34.0" max="43.0" inputmode="decimal" value="36.5">
+          <button type="button" class="btn-step" onclick="stepTemp(0.1)">＋</button>
+        </div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="inputDate">日付</label>
+        <input type="date" id="inputDate" onchange="markManualTime()">
+      </div>
+      <div class="form-group">
+        <label for="inputTime">時間（時:分）</label>
+        <input type="time" id="inputTime" onchange="markManualTime()">
+      </div>
+      <button type="button" class="btn-now" onclick="resetToNow(true)">今すぐ</button>
+    </div>
+    <div class="form-group" style="margin-bottom:10px;">
+      <label for="inputMemo">メモ（任意）</label>
+      <textarea id="inputMemo" rows="2" placeholder="例：解熱剤使用、機嫌よし、鼻水など"></textarea>
+            <div class="memo-chips">
+        <button type="button" class="memo-chip" onclick="addMemoChip('解熱剤使用')">💊 解熱剤使用</button>
+        <button type="button" class="memo-chip" onclick="addMemoChip('機嫌よし')">😊 機嫌よし</button>
+        <button type="button" class="memo-chip" onclick="addMemoChip('機嫌悪い')">😣 機嫌悪い</button>
+        <button type="button" class="memo-chip" onclick="addMemoChip('ぐったり')">💤 ぐったり</button>
+        <button type="button" class="memo-chip" onclick="addMemoChip('咳・鼻水')">🤧 咳・鼻水</button>
+      </div>
+    </div>
+    <button type="button" class="btn-primary" onclick="addRecord()">この内容で記録する</button>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">
+      <span>📈 体温の推移グラフ</span>
+      <div class="graph-controls">
+        <button type="button" class="btn-range active" data-mode="3" onclick="setGraphMode('3', this)">3日</button>
+        <button type="button" class="btn-range" data-mode="7" onclick="setGraphMode('7', this)">1週間</button>
+        <button type="button" class="btn-range" data-mode="all" onclick="setGraphMode('all', this)">全期間</button>
+        <button type="button" class="btn-range" data-mode="custom" onclick="setGraphMode('custom', this)">期間指定</button>
+      </div>
+    </h2>
+    <div class="custom-range-bar" id="customRangeBar">
+      <input type="date" id="filterStartDate" onchange="renderGraph()">
+      <span style="font-size:12px; color:var(--text-sub); flex-shrink:0;">〜</span>
+      <input type="date" id="filterEndDate" onchange="renderGraph()">
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="tempCanvas"></canvas>
+    </div>
+    <div class="graph-legend">
+      <span class="legend-item"><span class="dot-normal"></span>平熱ゾーン内</span>
+      <span class="legend-item"><span class="dot-warn"></span>いつもより高め</span>
+      <span class="legend-item"><span class="dot-fever"></span>明らかな発熱</span>
+      <span class="legend-item"><span class="line-avg"></span>平均</span>
+      <span class="legend-item"><span class="zone-box"></span>平熱ゾーン</span>
+    </div>
+    <div class="point-tooltip" id="pointTooltip">グラフの点をタップすると詳細が見られます</div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">
+      <span>📋 記録の履歴</span>
+      <span id="recordCount" style="font-size:12px; font-weight:400; color:var(--text-sub);">0件</span>
+    </h2>
+    <div class="history-list" id="historyList"></div>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title"><span>👨‍👩‍👧‍👦 家族とデータを共有</span></h2>
+    <p style="font-size:12px; color:var(--text-sub); margin:0 0 10px;">
+      サーバーを使わず安全にデータを送れます。受け取った側がリンクを開くだけで自動合体します。
+    </p>
+    <div class="share-btns">
+      <button type="button" class="btn-outline" onclick="copyShareUrl()">🔗 共有リンク（URL）をコピーしてLINEで送る</button>
+      <div class="share-row">
+        <button type="button" class="btn-outline" onclick="exportJsonFile()">📤 ファイル保存</button>
+        <button type="button" class="btn-outline" onclick="document.getElementById('importFile').click()">📥 ファイル読込</button>
+        <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importJsonFile(event)">
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  ※本アプリは家庭内の健康記録・可視化ツールであり、医療診断を行うものではありません。症状が気になるときは医療機関へご相談ください。
+</footer>
+
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <h3 class="modal-title">記録を修正する</h3>
+    <input type="hidden" id="editId">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="editTemp">体温 (℃)</label>
+        <input type="number" id="editTemp" step="0.1" min="34.0" max="43.0" inputmode="decimal">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="editDate">日付</label>
+        <input type="date" id="editDate">
+      </div>
+      <div class="form-group">
+        <label for="editTime">時間</label>
+        <input type="time" id="editTime">
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="editMemo">メモ</label>
+      <textarea id="editMemo" rows="3"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button type="button" style="background:#eee; border:none; color:#333;" onclick="closeModal('editModal')">キャンセル</button>
+      <button type="button" style="background:var(--primary); border:none; color:#fff;" onclick="saveEdit()">保存する</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="kidModal">
+  <div class="modal">
+    <h3 class="modal-title">お子さまの追加・名前変更</h3>
+    <div id="kidManageList"></div>
+    <div class="form-row" style="margin-top:10px;">
+      <input type="text" id="newKidName" placeholder="新しいお子さまの名前（例：次男）">
+      <button type="button" class="btn-now" style="background:var(--primary); color:#fff; border:none;" onclick="addKid()">追加</button>
+    </div>
+    <div class="modal-footer">
+      <button type="button" style="background:var(--primary); border:none; color:#fff;" onclick="closeModal('kidModal')">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <h3 class="modal-title">⚙️ 平熱ゾーンの判定設定</h3>
+    <div class="setting-box">
+      <label for="settingHalfWidth">平熱ゾーンの広さ（片側の目安）</label>
+      <div class="slider-row">
+        <span style="font-size:12px; color:var(--text-sub);">狭め</span>
+        <input type="range" id="settingHalfWidth" min="0.25" max="0.55" step="0.01" oninput="updateSettingsPreview()">
+        <span style="font-size:12px; color:var(--text-sub);">広め</span>
+        <strong id="settingHalfWidthVal" style="font-size:14px; min-width:54px; text-align:right;">±0.38℃</strong>
+      </div>
+      <p style="font-size:12px; color:var(--text-sub); margin:6px 0 0;">
+        一般的な平熱（36.5℃）との差に応じて、上下の幅が自動でバランス調整されます：
+      </p>
+      <ul class="preview-list" id="settingPreviewList"></ul>
+    </div>
+    <div class="modal-footer">
+      <button type="button" style="background:#eee; border:none; color:#333;" onclick="resetSettings()">標準に戻す</button>
+      <button type="button" style="background:var(--primary); border:none; color:#fff;" onclick="saveSettings()">保存して反映</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+  const STORAGE_KEY = 'kodomo_netsukeihyo_v1';
+  const DEFAULT_SETTINGS = {
+    baseHalfWidth: 0.38,
+    refNormalTemp: 36.5
+  };
+  let appData = {
+    activeKidId: 'kid_1',
+    kids: [{ id: 'kid_1', name: 'お子さま1' }],
+    records: [],
+    settings: { ...DEFAULT_SETTINGS }
+  };
+  let isManualTime = false;
+  let graphMode = '3';
+  let plottedPoints = [];
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function loadData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.kids) && parsed.kids.length > 0) {
+          appData = {
+            ...appData,
+            ...parsed,
+            settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) }
+          };
+        }
+      }
+    } catch (e) {
+      console.error(e);
+    }
+    if (!appData.kids.some(k => k.id === appData.activeKidId)) {
+      appData.activeKidId = appData.kids[0].id;
+    }
+  }
+
+  function saveData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+  }
+
+  function getNowStrings() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    return { date: `${y}-${m}-${d}`, time: `${hh}:${mm}` };
+  }
+
+  function shiftDateStr(dateStr, diffDays) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dt = new Date(y, m - 1, d + diffDays);
+    const yy = dt.getFullYear();
+    const mm = String(dt.getMonth() + 1).padStart(2, '0');
+    const dd = String(dt.getDate()).padStart(2, '0');
+    return `${yy}-${mm}-${dd}`;
+  }
+
+  function resetToNow(notify) {
+    const { date, time } = getNowStrings();
+    document.getElementById('inputDate').value = date;
+    document.getElementById('inputTime').value = time;
+    isManualTime = false;
+    document.getElementById('autoTimeHint').textContent = '※現在時刻を自動セット中';
+    if (notify) showToast('現在の日時に戻しました');
+  }
+
+  function markManualTime() {
+    isManualTime = true;
+    document.getElementById('autoTimeHint').textContent = '※手入力の日時を指定中';
+  }
+
+  function stepTemp(delta) {
+    const input = document.getElementById('inputTemp');
+    let val = parseFloat(input.value);
+    if (isNaN(val)) val = 36.5;
+    val = Math.min(43.0, Math.max(34.0, Math.round((val + delta) * 10) / 10));
+    input.value = val.toFixed(1);
+    if (!isManualTime) {
+      const { date, time } = getNowStrings();
+      document.getElementById('inputDate').value = date;
+      document.getElementById('inputTime').value = time;
+    }
+  }
+
+  function addMemoChip(text) {
+    const input = document.getElementById('inputMemo');
+    const cur = input.value.trim();
+    if (!cur) {
+      input.value = text;
+    } else if (!cur.includes(text)) {
+      input.value = cur + ' / ' + text;
+    }
+  }
+
+  function computeAdaptiveBounds(mean, sd, baseHalf, refTemp) {
+    const diffFromRef = mean - refTemp;
+    const skew = Math.tanh(diffFromRef / 0.6);
+    const skewStrength = 0.36;
+
+    const personalScale = sd !== null ? Math.min(1.15, Math.max(0.85, sd / 0.22)) : 1.0;
+    const effectiveHalf = baseHalf * personalScale;
+
+    const upBand = Math.max(0.2, effectiveHalf * (1 - skewStrength * skew));
+    const downBand = Math.max(0.2, effectiveHalf * (1 + skewStrength * skew));
+
+    const lowLimit = Math.round((mean - downBand) * 10) / 10;
+    const normalUpper = Math.round((mean + upBand) * 10) / 10;
+    const feverUpper = Math.round((mean + upBand + Math.max(0.3, upBand * 0.95)) * 10) / 10;
+
+    return { upBand, downBand, lowLimit, normalUpper, feverUpper };
+  }
+
+  function calcStats(kidRecords) {
+    const baseHalf = appData.settings?.baseHalfWidth ?? DEFAULT_SETTINGS.baseHalfWidth;
+    const refTemp = appData.settings?.refNormalTemp ?? DEFAULT_SETTINGS.refNormalTemp;
+
+    const dailyMinMap = {};
+    kidRecords.forEach(r => {
+      if (r.temp < 38.2) {
+        if (dailyMinMap[r.date] === undefined || r.temp < dailyMinMap[r.date]) {
+          dailyMinMap[r.date] = r.temp;
+        }
+      }
+    });
+    const dailyMins = Object.values(dailyMinMap);
+
+    if (dailyMins.length === 0) {
+      const bounds = computeAdaptiveBounds(refTemp, null, baseHalf, refTemp);
+      return {
+        mean: refTemp,
+        ...bounds,
+        isDefault: true,
+        count: 0
+      };
+    }
+
+    const sorted = [...dailyMins].sort((a, b) => a - b);
+    const median = sorted[Math.floor(sorted.length / 2)];
+    let baseTemps = dailyMins.filter(t => t <= median + 0.7 && t >= median - 0.7);
+    if (baseTemps.length === 0) baseTemps = dailyMins;
+
+    const n = baseTemps.length;
+    const sum = baseTemps.reduce((a, b) => a + b, 0);
+    const rawMean = sum / n;
+
+    let mean = rawMean;
+    if (rawMean > 37.5) {
+      const excess = rawMean - 37.5;
+      const dynamicWeight = excess * 6.0;
+      mean = (sum + dynamicWeight * refTemp) / (n + dynamicWeight);
+    }
+
+    let sd = null;
+    if (n >= 3) {
+      const variance = baseTemps.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / n;
+      sd = Math.sqrt(variance);
+    }
+
+    const bounds = computeAdaptiveBounds(mean, sd, baseHalf, refTemp);
+    return {
+      mean,
+      ...bounds,
+      isDefault: n < 3,
+      count: n
+    };
+  }
+
+  function classifyTemp(temp, stats) {
+    if (temp > stats.feverUpper || temp >= 38.0) return 'fever';
+    if (temp > stats.normalUpper) return 'warn';
+    return 'normal';
+  }
+
+  function getKidRecordsSorted(kidId, asc = true) {
+    return appData.records
+      .filter(r => r.kidId === kidId)
+      .sort((a, b) => {
+        const dtA = `${a.date} ${a.time}`;
+        const dtB = `${b.date} ${b.time}`;
+        return asc ? dtA.localeCompare(dtB) : dtB.localeCompare(dtA);
+      });
+  }
+
+  function addRecord() {
+    if (!isManualTime) {
+      const { date, time } = getNowStrings();
+      document.getElementById('inputDate').value = date;
+      document.getElementById('inputTime').value = time;
+    }
+    const temp = parseFloat(document.getElementById('inputTemp').value);
+    const date = document.getElementById('inputDate').value;
+    const time = document.getElementById('inputTime').value;
+    const memo = document.getElementById('inputMemo').value.trim();
+
+    if (isNaN(temp) || temp < 34.0 || temp > 43.0) {
+      showToast('体温を34.0〜43.0℃の間で入力してください');
+      return;
+    }
+    if (!date || !time) {
+      showToast('日付と時間を入力してください');
+      return;
+    }
+
+    const newRec = {
+      id: 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      kidId: appData.activeKidId,
+      temp: Math.round(temp * 10) / 10,
+      date,
+      time,
+      memo
+    };
+    appData.records.push(newRec);
+    saveData();
+    document.getElementById('inputMemo').value = '';
+    resetToNow(false);
+    renderAll();
+    showToast(`${newRec.temp.toFixed(1)}℃ を記録しました！`);
+  }
+
+  function updateStatusCard(sortedRecords, stats) {
+    const card = document.getElementById('statusCard');
+    const badge = document.getElementById('statusBadge');
+    const msg = document.getElementById('statusMsg');
+    const sub = document.getElementById('statusSub');
+    card.classList.remove('warn', 'fever');
+
+    document.getElementById('statMean').textContent = stats.mean.toFixed(1) + ' ℃';
+    document.getElementById('statRange').textContent =
+      `${stats.lowLimit.toFixed(1)} 〜 ${stats.normalUpper.toFixed(1)} ℃`;
+
+    if (sortedRecords.length === 0) {
+      badge.textContent = 'データなし';
+      msg.textContent = '最初の体温を記録してみよう！';
+      sub.textContent = '普段の体温もいくつか入れると、この子専用の平熱ゾーンが計算されます';
+      return;
+    }
+
+    const latest = sortedRecords[sortedRecords.length - 1];
+    const level = classifyTemp(latest.temp, stats);
+    const diff = latest.temp - stats.mean;
+    const diffStr = (diff >= 0 ? '+' : '') + diff.toFixed(1) + '℃';
+
+    if (level === 'fever') {
+      card.classList.add('fever');
+      badge.textContent = `最新 ${latest.temp.toFixed(1)}℃（平熱平均 ${diffStr}）`;
+      msg.textContent = 'お熱が出ているよ！無理せずゆっくり休もう';
+      sub.textContent = `いつもの平熱ゾーン（〜${stats.normalUpper.toFixed(1)}℃）を大きく超えています`;
+    } else if (level === 'warn') {
+      card.classList.add('warn');
+      badge.textContent = `最新 ${latest.temp.toFixed(1)}℃（平熱平均 ${diffStr}）`;
+      if (latest.temp < 37.5) {
+        msg.textContent = '37.5℃未満だけど、この子にしては少し高いよ！';
+        sub.textContent = `普段の平熱（${stats.mean.toFixed(1)}℃前後）より高めです。熱の上がり始めかも`;
+      } else {
+        msg.textContent = 'いつもより少し高いよ（こまめに様子を見よう）';
+        sub.textContent = `いつもの平熱ゾーン（〜${stats.normalUpper.toFixed(1)}℃）より少し上です`;
+      }
+    } else {
+      badge.textContent = `最新 ${latest.temp.toFixed(1)}℃（平熱平均 ${diffStr}）`;
+      if (latest.temp >= 37.5) {
+        msg.textContent = '37.5℃以上あるけど、この子の平熱の範囲内だよ！';
+        sub.textContent = '一般的な目安（37.5℃）ですが、普段から平熱が高めなので様子見で大丈夫そう';
+      } else if (latest.temp < stats.lowLimit) {
+        msg.textContent = 'いつもより少し低めだよ（体を冷やさないでね）';
+        sub.textContent = `普段の平均（${stats.mean.toFixed(1)}℃）より少し低めの体温です`;
+      } else {
+        msg.textContent = 'いつもの平熱だよ！元気に過ごせそう';
+        sub.textContent = stats.isDefault
+          ? '※別の日も3日以上記録すると、より正確な「この子基準」に育ちます'
+          : `この子のいつもの範囲（${stats.lowLimit.toFixed(1)}〜${stats.normalUpper.toFixed(1)}℃）に収まっています`;
+      }
+    }
+  }
+  function openSettingsModal() {
+    const baseHalf = appData.settings?.baseHalfWidth ?? DEFAULT_SETTINGS.baseHalfWidth;
+    document.getElementById('settingHalfWidth').value = baseHalf;
+    updateSettingsPreview();
+    document.getElementById('settingsModal').classList.add('open');
+  }
+
+  function updateSettingsPreview() {
+    const val = parseFloat(document.getElementById('settingHalfWidth').value);
+    document.getElementById('settingHalfWidthVal').textContent = `±${val.toFixed(2)}℃`;
+    const ref = DEFAULT_SETTINGS.refNormalTemp;
+    const bMid = computeAdaptiveBounds(36.5, null, val, ref);
+    const bHigh = computeAdaptiveBounds(37.2, null, val, ref);
+    const bLow = computeAdaptiveBounds(35.8, null, val, ref);
+    document.getElementById('settingPreviewList').innerHTML = `
+      <li>平熱 <b>36.5℃</b> の子 → 下 -${bMid.downBand.toFixed(2)}℃ / 上 +${bMid.upBand.toFixed(2)}℃（${bMid.lowLimit.toFixed(1)}〜${bMid.normalUpper.toFixed(1)}℃）</li>
+      <li>平熱 <b>37.2℃</b> の子 → 下 -${bHigh.downBand.toFixed(2)}℃ / 上 +${bHigh.upBand.toFixed(2)}℃（${bHigh.lowLimit.toFixed(1)}〜${bHigh.normalUpper.toFixed(1)}℃）</li>
+      <li>平熱 <b>35.8℃</b> の子 → 下 -${bLow.downBand.toFixed(2)}℃ / 上 +${bLow.upBand.toFixed(2)}℃（${bLow.lowLimit.toFixed(1)}〜${bLow.normalUpper.toFixed(1)}℃）</li>
+    `;
+  }
+
+  function saveSettings() {
+    const val = parseFloat(document.getElementById('settingHalfWidth').value);
+    appData.settings = {
+      ...appData.settings,
+      baseHalfWidth: val
+    };
+    saveData();
+    closeModal('settingsModal');
+    renderAll();
+    showToast('判定設定を保存しました');
+  }
+
+  function resetSettings() {
+    document.getElementById('settingHalfWidth').value = DEFAULT_SETTINGS.baseHalfWidth;
+    updateSettingsPreview();
+  }
+
+  function setGraphMode(mode, btn) {
+    graphMode = mode;
+    document.querySelectorAll('.btn-range').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const bar = document.getElementById('customRangeBar');
+    if (mode === 'custom') {
+      bar.classList.add('open');
+      const allSorted = getKidRecordsSorted(appData.activeKidId, true);
+      const startEl = document.getElementById('filterStartDate');
+      const endEl = document.getElementById('filterEndDate');
+      if (!startEl.value) {
+        startEl.value = allSorted.length > 0 ? allSorted[0].date : getNowStrings().date;
+      }
+      if (!endEl.value) {
+        endEl.value = allSorted.length > 0 ? allSorted[allSorted.length - 1].date : getNowStrings().date;
+      }
+    } else {
+      bar.classList.remove('open');
+    }
+    renderGraph();
+  }
+
+  function filterGraphRecords(allSorted) {
+    if (allSorted.length === 0 || graphMode === 'all') return allSorted;
+    if (graphMode === 'custom') {
+      const s = document.getElementById('filterStartDate').value;
+      const e = document.getElementById('filterEndDate').value;
+      return allSorted.filter(r => (!s || r.date >= s) && (!e || r.date <= e));
+    }
+    const days = parseInt(graphMode, 10);
+    const latestDate = allSorted[allSorted.length - 1].date;
+    const cutoff = shiftDateStr(latestDate, -(days - 1));
+    return allSorted.filter(r => r.date >= cutoff);
+  }
+
+  function renderGraph() {
+    const canvas = document.getElementById('tempCanvas');
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.scale(dpr, dpr);
+
+    const w = rect.width;
+    const h = rect.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const allSorted = getKidRecordsSorted(appData.activeKidId, true);
+    const stats = calcStats(allSorted);
+    const data = filterGraphRecords(allSorted);
+    plottedPoints = [];
+
+    if (data.length === 0) {
+      ctx.fillStyle = '#90a4ae';
+      ctx.font = '13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        allSorted.length === 0 ? '記録が増えるとここにグラフが表示されます' : 'この期間の記録がありません',
+        w / 2,
+        h / 2
+      );
+      return;
+    }
+
+    const padL = 40, padR = 16, padT = 18, padB = 34;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+
+    const temps = data.map(d => d.temp);
+    const minT = Math.min(35.5, Math.floor((Math.min(...temps, stats.lowLimit) - 0.2) * 10) / 10);
+    const maxT = Math.max(38.5, Math.ceil((Math.max(...temps, stats.feverUpper) + 0.2) * 10) / 10);
+    const yOf = t => padT + plotH - ((t - minT) / (maxT - minT)) * plotH;
+    const xOf = i => data.length === 1 ? padL + plotW / 2 : padL + (i / (data.length - 1)) * plotW;
+
+    const yZoneTop = Math.max(padT, yOf(stats.normalUpper));
+    const yZoneBot = Math.min(padT + plotH, yOf(stats.lowLimit));
+    ctx.fillStyle = 'rgba(42, 157, 143, 0.14)';
+    ctx.fillRect(padL, yZoneTop, plotW, Math.max(2, yZoneBot - yZoneTop));
+
+    ctx.strokeStyle = '#e6f0ee';
+    ctx.lineWidth = 1;
+    ctx.fillStyle = '#78909c';
+    ctx.font = '10px sans-serif';
+    ctx.textAlign = 'right';
+    for (let t = Math.ceil(minT * 2) / 2; t <= maxT; t += 0.5) {
+      const y = yOf(t);
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(padL + plotW, y);
+      ctx.stroke();
+      ctx.fillText(t.toFixed(1), padL - 5, y + 3);
+    }
+
+    const yMean = yOf(stats.mean);
+    ctx.save();
+    ctx.strokeStyle = '#2a9d8f';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(padL, yMean);
+    ctx.lineTo(padL + plotW, yMean);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.strokeStyle = '#2a9d8f';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    data.forEach((d, i) => {
+      const x = xOf(i);
+      const y = yOf(d.temp);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    const stepLabel = Math.max(1, Math.ceil(data.length / 5));
+    data.forEach((d, i) => {
+      const x = xOf(i);
+      const y = yOf(d.temp);
+      plottedPoints.push({ x, y, rec: d });
+
+      const level = classifyTemp(d.temp, stats);
+      ctx.beginPath();
+      ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = level === 'fever' ? '#e76f51' : (level === 'warn' ? '#e68a2e' : '#2a9d8f');
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      if (i % stepLabel === 0 || i === data.length - 1) {
+        ctx.fillStyle = '#607d8b';
+        ctx.font = '10px sans-serif';
+        ctx.textAlign = 'center';
+        const shortDate = d.date.slice(5).replace('-', '/');
+        ctx.fillText(shortDate, x, h - 18);
+        ctx.fillText(d.time, x, h - 6);
+      }
+    });
+  }
+
+  document.getElementById('tempCanvas').addEventListener('click', function(e) {
+    if (plottedPoints.length === 0) return;
+    const rect = this.getBoundingClientRect();
+    const clickX = e.clientX - rect.left;
+    const clickY = e.clientY - rect.top;
+    let nearest = null;
+    let minDist = 36;
+    plottedPoints.forEach(p => {
+      const dist = Math.hypot(p.x - clickX, p.y - clickY);
+      if (dist < minDist) {
+        minDist = dist;
+        nearest = p;
+      }
+    });
+    if (nearest) {
+      const r = nearest.rec;
+      const memoTxt = r.memo ? `\n📝 ${r.memo}` : '';
+      document.getElementById('pointTooltip').textContent =
+        `📍 ${r.date.replace(/-/g, '/')} ${r.time} ： ${r.temp.toFixed(1)}℃${memoTxt}`;
+    }
+  });
+
+  function renderTabs() {
+    const wrap = document.getElementById('kidTabs');
+    wrap.innerHTML = '';
+    appData.kids.forEach(kid => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'kid-tab' + (kid.id === appData.activeKidId ? ' active' : '');
+      btn.textContent = kid.name;
+      btn.onclick = () => {
+        appData.activeKidId = kid.id;
+        saveData();
+        renderAll();
+      };
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderHistory(descRecords, stats) {
+    const list = document.getElementById('historyList');
+    document.getElementById('recordCount').textContent = `${descRecords.length}件`;
+    if (descRecords.length === 0) {
+      list.innerHTML = '<p style="font-size:13px; color:var(--text-sub); text-align:center; margin:12px 0;">まだ記録がありません</p>';
+      return;
+    }
+    list.innerHTML = '';
+    descRecords.forEach(r => {
+      const item = document.createElement('div');
+      item.className = 'history-item';
+      const level = classifyTemp(r.temp, stats);
+      const cls = level === 'fever' ? 'fever' : (level === 'warn' ? 'warn' : '');
+      item.innerHTML = `
+        <div class="history-main">
+          <div class="history-top">
+            <span class="history-temp ${cls}">${r.temp.toFixed(1)}℃</span>
+            <span class="history-dt">${r.date.replace(/-/g, '/')} ${r.time}</span>
+          </div>
+          ${r.memo ? `<div class="history-memo">📝 ${escapeHtml(r.memo)}</div>` : ''}
+        </div>
+        <div class="history-actions">
+          <button type="button" class="btn-sm" onclick="openEditModal('${r.id}')">編集</button>
+          <button type="button" class="btn-sm del" onclick="deleteRecord('${r.id}')">削除</button>
+        </div>
+      `;
+      list.appendChild(item);
+    });
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  function deleteRecord(id) {
+    if (!confirm('この記録を削除しますか？')) return;
+    appData.records = appData.records.filter(r => r.id !== id);
+    saveData();
+    renderAll();
+    showToast('削除しました');
+  }
+
+  function openEditModal(id) {
+    const rec = appData.records.find(r => r.id === id);
+    if (!rec) return;
+    document.getElementById('editId').value = rec.id;
+    document.getElementById('editTemp').value = rec.temp.toFixed(1);
+    document.getElementById('editDate').value = rec.date;
+    document.getElementById('editTime').value = rec.time;
+    document.getElementById('editMemo').value = rec.memo || '';
+    document.getElementById('editModal').classList.add('open');
+  }
+
+  function saveEdit() {
+    const id = document.getElementById('editId').value;
+    const rec = appData.records.find(r => r.id === id);
+    if (!rec) return;
+    const temp = parseFloat(document.getElementById('editTemp').value);
+    const date = document.getElementById('editDate').value;
+    const time = document.getElementById('editTime').value;
+    const memo = document.getElementById('editMemo').value.trim();
+    if (isNaN(temp) || temp < 34.0 || temp > 43.0 || !date || !time) {
+      showToast('正しい体温と日時を入力してください');
+      return;
+    }
+    rec.temp = Math.round(temp * 10) / 10;
+    rec.date = date;
+    rec.time = time;
+    rec.memo = memo;
+    saveData();
+    closeModal('editModal');
+    renderAll();
+    showToast('記録を修正しました');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function openKidModal() {
+    const wrap = document.getElementById('kidManageList');
+    wrap.innerHTML = '';
+    appData.kids.forEach(kid => {
+      const row = document.createElement('div');
+      row.className = 'kid-manage-item';
+      row.innerHTML = `
+        <input type="text" value="${escapeHtml(kid.name)}" onchange="renameKid('${kid.id}', this.value)">
+        ${appData.kids.length > 1 ? `<button type="button" class="btn-sm del" onclick="removeKid('${kid.id}')">削除</button>` : ''}
+      `;
+      wrap.appendChild(row);
+    });
+    document.getElementById('kidModal').classList.add('open');
+  }
+
+  function addKid() {
+    const input = document.getElementById('newKidName');
+    const name = input.value.trim();
+    if (!name) return;
+    const newKid = { id: 'kid_' + Date.now(), name };
+    appData.kids.push(newKid);
+    appData.activeKidId = newKid.id;
+    input.value = '';
+    saveData();
+    openKidModal();
+    renderAll();
+    showToast(`${name} を追加しました`);
+  }
+
+  function renameKid(id, newName) {
+    const trimmed = newName.trim();
+    if (!trimmed) return;
+    const kid = appData.kids.find(k => k.id === id);
+    if (kid) {
+      kid.name = trimmed;
+      saveData();
+      renderAll();
+    }
+  }
+
+  function removeKid(id) {
+    if (appData.kids.length <= 1) return;
+    if (!confirm('このお子さまのタブと記録をすべて削除しますか？')) return;
+    appData.kids = appData.kids.filter(k => k.id !== id);
+    appData.records = appData.records.filter(r => r.kidId !== id);
+    if (appData.activeKidId === id) {
+      appData.activeKidId = appData.kids[0].id;
+    }
+    saveData();
+    openKidModal();
+    renderAll();
+  }
+
+  function copyShareUrl() {
+    const activeKid = appData.kids.find(k => k.id === appData.activeKidId);
+    const recs = getKidRecordsSorted(appData.activeKidId, true).slice(-40);
+    const payload = {
+      k: activeKid.name,
+      r: recs.map(r => [r.id, r.temp, r.date, r.time, r.memo || ''])
+    };
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    const baseUrl = location.href.split('#')[0].split('?')[0];
+    const shareUrl = `${baseUrl}#share=${encoded}`;
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(shareUrl).then(() => {
+        showToast('共有リンクをコピーしました！LINEに貼って送れます');
+      }).catch(() => prompt('以下のリンクをコピーしてください', shareUrl));
+    } else {
+      prompt('以下のリンクをコピーしてください', shareUrl);
+    }
+  }
+
+  function checkIncomingShare() {
+    const hash = location.hash;
+    if (!hash.startsWith('#share=')) return;
+    try {
+      const encoded = hash.slice(7);
+      const jsonStr = decodeURIComponent(escape(atob(encoded)));
+      const payload = JSON.parse(jsonStr);
+      if (!payload || !payload.k || !Array.isArray(payload.r)) return;
+
+      history.replaceState(null, '', location.pathname + location.search);
+      if (!confirm(`「${payload.k}」の体温記録（${payload.r.length}件）が届きました。\n自分のデータと合体（取り込み）しますか？`)) {
+        return;
+      }
+      let targetKid = appData.kids.find(k => k.name === payload.k);
+      if (!targetKid) {
+        targetKid = { id: 'kid_' + Date.now(), name: payload.k };
+        appData.kids.push(targetKid);
+      }
+      let addedCount = 0;
+      const existingIds = new Set(appData.records.map(r => r.id));
+      payload.r.forEach(item => {
+        const [id, temp, date, time, memo] = item;
+        if (!existingIds.has(id)) {
+          appData.records.push({ id, kidId: targetKid.id, temp, date, time, memo });
+          addedCount++;
+        }
+      });
+      appData.activeKidId = targetKid.id;
+      saveData();
+      showToast(`${addedCount}件の新しい記録を取り込みました！`);
+    } catch (e) {
+      console.error(e);
+      showToast('共有リンクの読み込みに失敗しました');
+    }
+  }
+
+  function exportJsonFile() {
+    const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const { date } = getNowStrings();
+    a.href = url;
+    a.download = `netsukeihyo_${date}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('バックアップファイルを保存しました');
+  }
+
+  function importJsonFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (!imported || !Array.isArray(imported.kids) || !Array.isArray(imported.records)) {
+          showToast('正しいバックアップファイルではありません');
+          return;
+        }
+        const kidIdMap = {};
+        imported.kids.forEach(ik => {
+          let localKid = appData.kids.find(k => k.name === ik.name);
+          if (!localKid) {
+            localKid = { id: 'kid_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: ik.name };
+            appData.kids.push(localKid);
+          }
+          kidIdMap[ik.id] = localKid.id;
+        });
+        const existingIds = new Set(appData.records.map(r => r.id));
+        let added = 0;
+        imported.records.forEach(ir => {
+          if (!existingIds.has(ir.id) && kidIdMap[ir.kidId]) {
+            appData.records.push({ ...ir, kidId: kidIdMap[ir.kidId] });
+            added++;
+          }
+        });
+        saveData();
+        renderAll();
+        showToast(`${added}件の記録を合体しました！`);
+      } catch (err) {
+        showToast('ファイルの読み込みに失敗しました');
+      }
+      event.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  function renderAll() {
+    renderTabs();
+    const ascRecords = getKidRecordsSorted(appData.activeKidId, true);
+    const descRecords = [...ascRecords].reverse();
+    const stats = calcStats(ascRecords);
+    updateStatusCard(ascRecords, stats);
+    renderGraph();
+    renderHistory(descRecords, stats);
+  }
+
+  window.addEventListener('resize', renderGraph);
+  loadData();
+  checkIncomingShare();
+  resetToNow(false);
+  renderAll();
+</script>
+</body>
+</html>
