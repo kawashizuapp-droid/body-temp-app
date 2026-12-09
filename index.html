@@ -204,6 +204,37 @@
     color: var(--text-sub);
     margin-bottom: 4px;
   }
+  .temp-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .temp-label-row > label {
+    margin-bottom: 0;
+  }
+  .temp-mode-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-bottom: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--primary-dark);
+    background: var(--primary-light);
+    padding: 4px 10px;
+    border-radius: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .temp-mode-toggle input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
   input[type="number"],
   input[type="date"],
   input[type="time"],
@@ -249,6 +280,100 @@
     font-weight: 700;
     text-align: center;
     height: 48px;
+  }
+  .drum-picker-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 132px;
+    background: #f4faf9;
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    user-select: none;
+  }
+  .drum-highlight {
+    position: absolute;
+    top: 44px;
+    left: 10px;
+    right: 10px;
+    height: 44px;
+    background: #ffffff;
+    border: 1.5px solid #9ad5cd;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(42, 157, 143, 0.1);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .drum-fade-top,
+  .drum-fade-bot {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 36px;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .drum-fade-top {
+    top: 0;
+    background: linear-gradient(to bottom, rgba(244, 250, 249, 0.92), rgba(244, 250, 249, 0));
+  }
+  .drum-fade-bot {
+    bottom: 0;
+    background: linear-gradient(to top, rgba(244, 250, 249, 0.92), rgba(244, 250, 249, 0));
+  }
+  .drum-wheel {
+    position: relative;
+    z-index: 2;
+    width: 84px;
+    height: 132px;
+    overflow-y: scroll;
+    scroll-snap-type: y mandatory;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .drum-wheel::-webkit-scrollbar {
+    display: none;
+  }
+  .drum-pad {
+    height: 44px;
+    flex-shrink: 0;
+  }
+  .drum-item {
+    height: 44px;
+    line-height: 44px;
+    scroll-snap-align: center;
+    text-align: center;
+    font-size: 19px;
+    font-weight: 600;
+    color: #90a4ae;
+    cursor: pointer;
+    transition: transform 0.1s, color 0.1s, font-size 0.1s;
+  }
+  .drum-item.selected {
+    font-size: 25px;
+    font-weight: 700;
+    color: var(--primary-dark);
+  }
+  .drum-sep {
+    position: relative;
+    z-index: 2;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--primary-dark);
+    padding: 0 2px;
+    pointer-events: none;
+  }
+  .drum-unit {
+    position: relative;
+    z-index: 2;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text-sub);
+    padding-left: 4px;
+    pointer-events: none;
   }
   .btn-step {
     width: 44px;
@@ -614,11 +739,26 @@
     </h2>
     <div class="form-row">
       <div class="form-group">
-        <label for="inputTemp">体温 (℃)</label>
-        <div class="temp-input-wrap">
+        <div class="temp-label-row">
+          <label for="inputTemp">体温 (℃)</label>
+          <label class="temp-mode-toggle">
+            <input type="checkbox" id="useDrumInput" onchange="toggleTempInputMode()">
+            <span>ドラムロールで選ぶ</span>
+          </label>
+        </div>
+        <div class="temp-input-wrap" id="tempNumberWrap">
           <button type="button" class="btn-step" onclick="stepTemp(-0.1)">－</button>
-          <input type="number" id="inputTemp" step="0.1" min="34.0" max="43.0" inputmode="decimal" value="36.5">
+          <input type="number" id="inputTemp" step="0.1" min="34.0" max="43.0" inputmode="decimal" value="36.5" oninput="syncDrumFromNumber(false)">
           <button type="button" class="btn-step" onclick="stepTemp(0.1)">＋</button>
+        </div>
+        <div class="drum-picker-box" id="tempDrumWrap" style="display:none;">
+          <div class="drum-highlight"></div>
+          <div class="drum-fade-top"></div>
+          <div class="drum-fade-bot"></div>
+          <div class="drum-wheel" id="drumIntWheel" aria-label="体温の整数部分"></div>
+          <span class="drum-sep">.</span>
+          <div class="drum-wheel" id="drumDecWheel" aria-label="体温の小数部分"></div>
+          <span class="drum-unit">℃</span>
         </div>
       </div>
     </div>
@@ -636,7 +776,7 @@
     <div class="form-group" style="margin-bottom:10px;">
       <label for="inputMemo">メモ（任意）</label>
       <textarea id="inputMemo" rows="2" placeholder="例：解熱剤使用、機嫌よし、鼻水など"></textarea>
-            <div class="memo-chips">
+      <div class="memo-chips">
         <button type="button" class="memo-chip" onclick="addMemoChip('解熱剤使用')">💊 解熱剤使用</button>
         <button type="button" class="memo-chip" onclick="addMemoChip('機嫌よし')">😊 機嫌よし</button>
         <button type="button" class="memo-chip" onclick="addMemoChip('機嫌悪い')">😣 機嫌悪い</button>
@@ -774,9 +914,13 @@
 <div class="toast" id="toast"></div>
 <script>
   const STORAGE_KEY = 'kodomo_netsukeihyo_v1';
+  const DRUM_ITEM_H = 44;
+  const DRUM_MIN_INT = 34;
+  const DRUM_MAX_INT = 42;
   const DEFAULT_SETTINGS = {
     baseHalfWidth: 0.38,
-    refNormalTemp: 36.5
+    refNormalTemp: 36.5,
+    useDrumInput: false
   };
   let appData = {
     activeKidId: 'kid_1',
@@ -787,6 +931,9 @@
   let isManualTime = false;
   let graphMode = '3';
   let plottedPoints = [];
+  let drumIntVal = 36;
+  let drumDecVal = 5;
+  let isSyncingDrum = false;
 
   function showToast(msg) {
     const el = document.getElementById('toast');
@@ -819,6 +966,119 @@
 
   function saveData() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+  }
+
+  function buildDrumWheel(wheelEl, values, onChangeVal) {
+    wheelEl.innerHTML = '';
+    const topPad = document.createElement('div');
+    topPad.className = 'drum-pad';
+    wheelEl.appendChild(topPad);
+
+    values.forEach((v, idx) => {
+      const item = document.createElement('div');
+      item.className = 'drum-item';
+      item.textContent = String(v);
+      item.dataset.val = String(v);
+      item.onclick = () => {
+        wheelEl.scrollTo({ top: idx * DRUM_ITEM_H, behavior: 'smooth' });
+      };
+      wheelEl.appendChild(item);
+    });
+
+    const botPad = document.createElement('div');
+    botPad.className = 'drum-pad';
+    wheelEl.appendChild(botPad);
+
+    wheelEl.addEventListener('scroll', () => {
+      const idx = Math.min(values.length - 1, Math.max(0, Math.round(wheelEl.scrollTop / DRUM_ITEM_H)));
+      updateDrumSelectionStyle(wheelEl, idx);
+      if (!isSyncingDrum) {
+        onChangeVal(values[idx]);
+      }
+    }, { passive: true });
+  }
+
+  function updateDrumSelectionStyle(wheelEl, activeIdx) {
+    const items = wheelEl.querySelectorAll('.drum-item');
+    items.forEach((el, i) => {
+      if (i === activeIdx) el.classList.add('selected');
+      else el.classList.remove('selected');
+    });
+  }
+
+  function initTempDrumOptions() {
+    const intWheel = document.getElementById('drumIntWheel');
+    const decWheel = document.getElementById('drumDecWheel');
+    const intValues = [];
+    for (let i = DRUM_MIN_INT; i <= DRUM_MAX_INT; i++) intValues.push(i);
+    const decValues = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+    buildDrumWheel(intWheel, intValues, (val) => {
+      drumIntVal = val;
+      syncNumberFromDrum();
+    });
+    buildDrumWheel(decWheel, decValues, (val) => {
+      drumDecVal = val;
+      syncNumberFromDrum();
+    });
+
+    const useDrum = Boolean(appData.settings?.useDrumInput);
+    document.getElementById('useDrumInput').checked = useDrum;
+    applyTempInputModeUI(useDrum);
+  }
+
+  function applyTempInputModeUI(useDrum) {
+    document.getElementById('tempNumberWrap').style.display = useDrum ? 'none' : 'flex';
+    document.getElementById('tempDrumWrap').style.display = useDrum ? 'flex' : 'none';
+    if (useDrum) {
+      requestAnimationFrame(() => syncDrumFromNumber(false));
+    }
+  }
+
+  function toggleTempInputMode() {
+    const useDrum = document.getElementById('useDrumInput').checked;
+    if (!useDrum) {
+      syncNumberFromDrum();
+    }
+    applyTempInputModeUI(useDrum);
+    appData.settings = { ...appData.settings, useDrumInput: useDrum };
+    saveData();
+  }
+
+  function syncDrumFromNumber(smooth = false) {
+    let val = parseFloat(document.getElementById('inputTemp').value);
+    if (isNaN(val)) val = 36.5;
+    val = Math.min(42.9, Math.max(34.0, Math.round(val * 10) / 10));
+    const intPart = Math.floor(val);
+    const decPart = Math.round((val - intPart) * 10);
+    drumIntVal = intPart;
+    drumDecVal = decPart;
+
+    const intWheel = document.getElementById('drumIntWheel');
+    const decWheel = document.getElementById('drumDecWheel');
+    const intIdx = intPart - DRUM_MIN_INT;
+    const decIdx = decPart;
+
+    isSyncingDrum = true;
+    updateDrumSelectionStyle(intWheel, intIdx);
+    updateDrumSelectionStyle(decWheel, decIdx);
+    if (smooth) {
+      intWheel.scrollTo({ top: intIdx * DRUM_ITEM_H, behavior: 'smooth' });
+      decWheel.scrollTo({ top: decIdx * DRUM_ITEM_H, behavior: 'smooth' });
+    } else {
+      intWheel.scrollTop = intIdx * DRUM_ITEM_H;
+      decWheel.scrollTop = decIdx * DRUM_ITEM_H;
+    }
+    setTimeout(() => { isSyncingDrum = false; }, 120);
+  }
+
+  function syncNumberFromDrum() {
+    document.getElementById('inputTemp').value = `${drumIntVal}.${drumDecVal}`;
+    if (!isManualTime) {
+      const { date, time } = getNowStrings();
+      document.getElementById('inputDate').value = date;
+      document.getElementById('inputTime').value = time;
+    }
   }
 
   function getNowStrings() {
@@ -860,6 +1120,7 @@
     if (isNaN(val)) val = 36.5;
     val = Math.min(43.0, Math.max(34.0, Math.round((val + delta) * 10) / 10));
     input.value = val.toFixed(1);
+    syncDrumFromNumber(false);
     if (!isManualTime) {
       const { date, time } = getNowStrings();
       document.getElementById('inputDate').value = date;
@@ -967,6 +1228,9 @@
   }
 
   function addRecord() {
+    if (document.getElementById('useDrumInput').checked) {
+      syncNumberFromDrum();
+    }
     if (!isManualTime) {
       const { date, time } = getNowStrings();
       document.getElementById('inputDate').value = date;
@@ -1526,6 +1790,7 @@
 
   window.addEventListener('resize', renderGraph);
   loadData();
+  initTempDrumOptions();
   checkIncomingShare();
   resetToNow(false);
   renderAll();
