@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>こどもの熱型表 - この子の平熱がわかる体温グラフ</title>
+<title>こどもの熱型表 - 平熱が高めな子の体温グラフ</title>
 <style>
   :root {
     --bg: #f2f9f7;
@@ -185,6 +185,17 @@
     font-size: 16px;
     font-weight: 700;
     color: var(--text);
+  }
+  .btn-bulk-open {
+    background: var(--primary-light);
+    border: 1.5px solid #80cbc4;
+    color: var(--primary-dark);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
   }
   .form-row {
     display: flex;
@@ -411,7 +422,7 @@
     border: 1px solid var(--border);
     color: var(--text-sub);
     font-size: 12px;
-    padding: 4px 10px;
+    padding: 5px 10px;
     border-radius: 14px;
     cursor: pointer;
   }
@@ -512,6 +523,80 @@
     white-space: pre-wrap;
     word-break: break-word;
   }
+  .summary-baseline {
+    background: #f4faf9;
+    border: 1px solid #bce3dd;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--text);
+    margin-bottom: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    align-items: center;
+  }
+  .summary-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .summary-day-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    background: #fafdfc;
+  }
+  .summary-day-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .summary-date {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .summary-max {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+  }
+  .summary-max.warn {
+    background: var(--warn-light);
+    color: #c96a12;
+  }
+  .summary-max.fever {
+    background: var(--danger-light);
+    color: var(--danger);
+  }
+  .summary-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .summary-time-chip {
+    font-size: 12px;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: #fff;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .summary-time-chip strong.warn { color: #d97719; }
+  .summary-time-chip strong.fever { color: var(--danger); }
+  .summary-day-memos {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--text-sub);
+  }
   .history-list {
     display: flex;
     flex-direction: column;
@@ -601,24 +686,30 @@
   .modal-backdrop {
     display: none;
     position: fixed;
-    inset: 0;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
     background: rgba(0, 0, 0, 0.45);
     z-index: 50;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
   }
   .modal-backdrop.open {
-    display: flex;
+    display: block;
   }
   .modal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
     background: #fff;
     border-radius: 16px;
     padding: 18px;
-    width: 100%;
-    max-width: 420px;
+    width: calc(100% - 32px);
+    max-width: 440px;
     max-height: 85vh;
     overflow-y: auto;
+    z-index: 51;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
   }
   .modal-title {
     font-size: 16px;
@@ -639,16 +730,67 @@
     font-weight: 700;
     cursor: pointer;
   }
-  .kid-manage-item {
+  .kid-manage-card {
+    background: #f9fcfb;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 8px;
+  }
+  .kid-manage-row {
     display: flex;
     gap: 6px;
-    margin-bottom: 8px;
     align-items: center;
   }
-  .kid-manage-item input {
+  .kid-manage-row input[type="text"] {
     flex: 1;
     min-width: 0;
-    height: 40px;
+    height: 38px;
+    font-size: 14px;
+  }
+  .bulk-preview-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .bulk-item-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #f4faf9;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px;
+  }
+  .bulk-item-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+    flex-shrink: 0;
+  }
+  .bulk-item-row input[type="time"] {
+    width: 96px;
+    height: 36px;
+    font-size: 14px;
+    padding: 0 6px;
+    flex-shrink: 0;
+  }
+  .bulk-item-row input[type="number"] {
+    width: 78px;
+    height: 36px;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    padding: 0 4px;
+    flex-shrink: 0;
+  }
+  .bulk-item-row input[type="text"] {
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    font-size: 13px;
+    padding: 0 8px;
   }
   .setting-box {
     background: #f4faf9;
@@ -708,7 +850,7 @@
   <div class="header-top">
     <h1 class="app-title">🌡️ こどもの熱型表</h1>
     <div class="header-actions">
-      <button type="button" class="btn-header" onclick="openKidModal()">＋ お子さま</button>
+      <button type="button" class="btn-header" onclick="openKidModal()">こどもの管理</button>
       <button type="button" class="btn-header" onclick="openSettingsModal()">⚙️ 設定</button>
     </div>
   </div>
@@ -735,7 +877,7 @@
   <section class="card">
     <h2 class="card-title">
       <span>📝 体温を記録する</span>
-      <span id="autoTimeHint" style="font-size:11px; font-weight:400; color:var(--text-sub);">※現在時刻を自動セット中</span>
+      <button type="button" class="btn-bulk-open" onclick="openBulkImportModal()">📋 連絡帳から一括取込</button>
     </h2>
     <div class="form-row">
       <div class="form-group">
@@ -773,12 +915,14 @@
       </div>
       <button type="button" class="btn-now" onclick="resetToNow(true)">今すぐ</button>
     </div>
+    <div style="font-size:11px; color:var(--text-sub); margin:-6px 0 10px;" id="autoTimeHint">※現在時刻を自動セット中</div>
     <div class="form-group" style="margin-bottom:10px;">
       <label for="inputMemo">メモ（任意）</label>
-      <textarea id="inputMemo" rows="2" placeholder="例：解熱剤使用、機嫌よし、鼻水など"></textarea>
+      <textarea id="inputMemo" rows="2" placeholder="例：解熱剤使用、機嫌よし、食欲あり、鼻水など"></textarea>
       <div class="memo-chips">
         <button type="button" class="memo-chip" onclick="addMemoChip('解熱剤使用')">💊 解熱剤使用</button>
         <button type="button" class="memo-chip" onclick="addMemoChip('機嫌よし')">😊 機嫌よし</button>
+        <button type="button" class="memo-chip" onclick="addMemoChip('食欲あり')">🍚 食欲あり</button>
         <button type="button" class="memo-chip" onclick="addMemoChip('機嫌悪い')">😣 機嫌悪い</button>
         <button type="button" class="memo-chip" onclick="addMemoChip('ぐったり')">💤 ぐったり</button>
         <button type="button" class="memo-chip" onclick="addMemoChip('咳・鼻水')">🤧 咳・鼻水</button>
@@ -815,6 +959,18 @@
     <div class="point-tooltip" id="pointTooltip">グラフの点をタップすると詳細が見られます</div>
   </section>
 
+  <section class="card" id="dailySummaryCard">
+    <h2 class="card-title">
+      <span>🏥 先生に見せる1日まとめ</span>
+      <button type="button" class="btn-sm" onclick="copySummaryText()">📋 経過をコピー</button>
+    </h2>
+    <p style="font-size:12px; color:var(--text-sub); margin:-6px 0 8px;">
+      保育園の先生への相談や、小児科の診察室でそのまま見せられる1日ごとの経過表です。
+    </p>
+    <div class="summary-baseline" id="summaryBaseline"></div>
+    <div class="summary-list" id="dailySummaryList"></div>
+  </section>
+
   <section class="card">
     <h2 class="card-title">
       <span>📋 記録の履歴</span>
@@ -842,6 +998,47 @@
 <footer>
   ※本アプリは家庭内の健康記録・可視化ツールであり、医療診断を行うものではありません。症状が気になるときは医療機関へご相談ください。
 </footer>
+
+<div class="modal-backdrop" id="bulkImportModal">
+  <div class="modal">
+    <h3 class="modal-title">📋 保育園の連絡帳から一括取込</h3>
+    <p style="font-size:12px; color:var(--text-sub); margin:0 0 10px;">
+      連絡帳アプリのスクリーンショットを選ぶか、文章をコピーして貼り付けると、体温と時間をまとめて取り込めます。
+    </p>
+
+    <div class="form-row" style="margin-bottom:8px;">
+      <div class="form-group">
+        <label for="bulkDate">検温した日付</label>
+        <input type="date" id="bulkDate">
+      </div>
+      <button type="button" class="btn-now" onclick="setBulkDateOffset(0)">今日</button>
+      <button type="button" class="btn-now" onclick="setBulkDateOffset(-1)">昨日</button>
+    </div>
+
+    <div style="margin-bottom:10px;">
+      <button type="button" class="btn-outline" style="height:40px; font-size:13px;" onclick="document.getElementById('bulkImageInput').click()">
+        📷 連絡帳のスクショ画像から読み取る
+      </button>
+      <input type="file" id="bulkImageInput" accept="image/*" style="display:none;" onchange="handleBulkImageUpload(event)">
+      <div id="ocrStatusMsg" style="font-size:12px; color:var(--primary-dark); margin-top:4px; display:none;"></div>
+    </div>
+
+    <div class="form-group" style="margin-bottom:10px;">
+      <label for="bulkRawText">または連絡帳の文章を貼り付け</label>
+      <textarea id="bulkRawText" rows="3" placeholder="例：&#10;検温 37.0℃ (08:34)&#10;37.6℃ (14:39)" oninput="handleBulkTextInput()"></textarea>
+    </div>
+
+    <div id="bulkPreviewWrap" style="display:none;">
+      <label>取り込む記録の確認（時間やメモを直せます）</label>
+      <div class="bulk-preview-list" id="bulkPreviewList"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" style="background:#eee; border:none; color:#333;" onclick="closeModal('bulkImportModal')">閉じる</button>
+      <button type="button" id="btnSaveBulk" style="background:var(--primary); border:none; color:#fff;" onclick="saveBulkImport()">まとめて記録する</button>
+    </div>
+  </div>
+</div>
 
 <div class="modal-backdrop" id="editModal">
   <div class="modal">
@@ -876,14 +1073,50 @@
 
 <div class="modal-backdrop" id="kidModal">
   <div class="modal">
-    <h3 class="modal-title">お子さまの追加・名前変更</h3>
-    <div id="kidManageList"></div>
-    <div class="form-row" style="margin-top:10px;">
-      <input type="text" id="newKidName" placeholder="新しいお子さまの名前（例：次男）">
-      <button type="button" class="btn-now" style="background:var(--primary); color:#fff; border:none;" onclick="addKid()">追加</button>
+    <!-- 画面1：こどもの管理一覧 -->
+    <div id="kidManageView">
+      <h3 class="modal-title">こどもの管理</h3>
+      <div id="kidManageList"></div>
+      <button type="button" class="btn-outline" style="margin-top:6px;" onclick="showKidStep(1)">＋ こどもを追加する</button>
+      <div class="modal-footer">
+        <button type="button" style="background:var(--primary); border:none; color:#fff;" onclick="closeModal('kidModal')">閉じる</button>
+      </div>
     </div>
-    <div class="modal-footer">
-      <button type="button" style="background:var(--primary); border:none; color:#fff;" onclick="closeModal('kidModal')">閉じる</button>
+
+    <!-- 画面2：ステップ1 名前入力 -->
+    <div id="kidAddStep1" style="display:none;">
+      <h3 class="modal-title" id="kidStep1Title">こどもを追加（1 / 2）</h3>
+      <div class="setting-box" style="margin-bottom:0;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="newKidName">お名前を入力してください</label>
+          <input type="text" id="newKidName" placeholder="例：長女、長男 など" style="height:42px;" onkeydown="if(event.key==='Enter'){event.preventDefault();showKidStep(2);}">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="step1BackBtn" style="background:#eee; border:none; color:#333;" onclick="showKidStep(0)">戻る</button>
+        <button type="button" style="background:var(--primary); border:none; color:#fff;" onclick="showKidStep(2)">決定</button>
+      </div>
+    </div>
+
+    <!-- 画面3：ステップ2 平熱入力 -->
+    <div id="kidAddStep2" style="display:none;">
+      <h3 class="modal-title" id="kidStep2Title">こどもを追加（2 / 2）</h3>
+      <div class="setting-box" style="margin-bottom:0;">
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="newKidBaseTemp"><span id="step2KidName"></span>の平熱を入力してください</label>
+          <p style="font-size:12px; color:var(--text-sub); margin:2px 0 8px; line-height:1.5;">
+            わからなければ36.5℃でオッケー！日々の体温を記録するとこの子の平熱を算出します！
+          </p>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <input type="number" id="newKidBaseTemp" step="0.1" min="35.0" max="38.0" inputmode="decimal" value="36.5" style="width:110px; height:42px; font-size:18px; font-weight:700; text-align:center;">
+            <span style="font-size:15px; font-weight:700;">℃</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" style="background:#eee; border:none; color:#333;" onclick="showKidStep(1)">戻る</button>
+        <button type="button" style="background:var(--primary); border:none; color:#fff;" onclick="addKid()">決定</button>
+      </div>
     </div>
   </div>
 </div>
@@ -912,6 +1145,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
+
 <script>
   const STORAGE_KEY = 'kodomo_netsukeihyo_v1';
   const DRUM_ITEM_H = 44;
@@ -923,8 +1157,8 @@
     useDrumInput: false
   };
   let appData = {
-    activeKidId: 'kid_1',
-    kids: [{ id: 'kid_1', name: 'お子さま1' }],
+    activeKidId: '',
+    kids: [],
     records: [],
     settings: { ...DEFAULT_SETTINGS }
   };
@@ -934,6 +1168,7 @@
   let drumIntVal = 36;
   let drumDecVal = 5;
   let isSyncingDrum = false;
+  let bulkCandidates = [];
 
   function showToast(msg) {
     const el = document.getElementById('toast');
@@ -948,10 +1183,11 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (parsed && Array.isArray(parsed.kids) && parsed.kids.length > 0) {
+        if (parsed && Array.isArray(parsed.kids)) {
           appData = {
             ...appData,
             ...parsed,
+            kids: parsed.kids.map(k => ({ baseTemp: null, ...k })),
             settings: { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) }
           };
         }
@@ -959,13 +1195,17 @@
     } catch (e) {
       console.error(e);
     }
-    if (!appData.kids.some(k => k.id === appData.activeKidId)) {
+    if (appData.kids.length > 0 && !appData.kids.some(k => k.id === appData.activeKidId)) {
       appData.activeKidId = appData.kids[0].id;
     }
   }
 
   function saveData() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+  }
+
+  function getActiveKid() {
+    return appData.kids.find(k => k.id === appData.activeKidId) || appData.kids[0] || { id: '', name: 'こども', baseTemp: null };
   }
 
   function buildDrumWheel(wheelEl, values, onChangeVal) {
@@ -1100,6 +1340,13 @@
     return `${yy}-${mm}-${dd}`;
   }
 
+  function formatDateWithDay(dateStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    const days = ['日', '月', '火', '水', '木', '金', '土'];
+    return `${m}/${d}(${days[dt.getDay()]})`;
+  }
+
   function resetToNow(notify) {
     const { date, time } = getNowStrings();
     document.getElementById('inputDate').value = date;
@@ -1138,8 +1385,8 @@
     }
   }
 
-  function computeAdaptiveBounds(mean, sd, baseHalf, refTemp) {
-    const diffFromRef = mean - refTemp;
+  function computeAdaptiveBounds(mean, sd, baseHalf, generalRefTemp) {
+    const diffFromRef = mean - generalRefTemp;
     const skew = Math.tanh(diffFromRef / 0.6);
     const skewStrength = 0.36;
 
@@ -1156,9 +1403,11 @@
     return { upBand, downBand, lowLimit, normalUpper, feverUpper };
   }
 
-  function calcStats(kidRecords) {
+  function calcStats(kidRecords, kid) {
     const baseHalf = appData.settings?.baseHalfWidth ?? DEFAULT_SETTINGS.baseHalfWidth;
-    const refTemp = appData.settings?.refNormalTemp ?? DEFAULT_SETTINGS.refNormalTemp;
+    const generalRef = DEFAULT_SETTINGS.refNormalTemp;
+    const customBase = kid && typeof kid.baseTemp === 'number' && !isNaN(kid.baseTemp) ? kid.baseTemp : null;
+    const initialRef = customBase !== null ? customBase : generalRef;
 
     const dailyMinMap = {};
     kidRecords.forEach(r => {
@@ -1171,11 +1420,12 @@
     const dailyMins = Object.values(dailyMinMap);
 
     if (dailyMins.length === 0) {
-      const bounds = computeAdaptiveBounds(refTemp, null, baseHalf, refTemp);
+      const bounds = computeAdaptiveBounds(initialRef, null, baseHalf, generalRef);
       return {
-        mean: refTemp,
+        mean: initialRef,
         ...bounds,
-        isDefault: true,
+        isDefault: customBase === null,
+        hasCustomBase: customBase !== null,
         count: 0
       };
     }
@@ -1187,13 +1437,17 @@
 
     const n = baseTemps.length;
     const sum = baseTemps.reduce((a, b) => a + b, 0);
-    const rawMean = sum / n;
+    let rawMean = sum / n;
+
+    if (customBase !== null && n < 3) {
+      rawMean = (sum + customBase * 2) / (n + 2);
+    }
 
     let mean = rawMean;
     if (rawMean > 37.5) {
       const excess = rawMean - 37.5;
       const dynamicWeight = excess * 6.0;
-      mean = (sum + dynamicWeight * refTemp) / (n + dynamicWeight);
+      mean = (sum + dynamicWeight * initialRef) / (n + dynamicWeight);
     }
 
     let sd = null;
@@ -1202,11 +1456,12 @@
       sd = Math.sqrt(variance);
     }
 
-    const bounds = computeAdaptiveBounds(mean, sd, baseHalf, refTemp);
+    const bounds = computeAdaptiveBounds(mean, sd, baseHalf, generalRef);
     return {
       mean,
       ...bounds,
-      isDefault: n < 3,
+      isDefault: n < 3 && customBase === null,
+      hasCustomBase: customBase !== null,
       count: n
     };
   }
@@ -1228,6 +1483,12 @@
   }
 
   function addRecord() {
+    if (appData.kids.length === 0) {
+      showKidStep(1);
+      document.getElementById('kidModal').classList.add('open');
+      showToast('先にこどもの名前を登録してください');
+      return;
+    }
     if (document.getElementById('useDrumInput').checked) {
       syncNumberFromDrum();
     }
@@ -1266,7 +1527,218 @@
     showToast(`${newRec.temp.toFixed(1)}℃ を記録しました！`);
   }
 
-  function updateStatusCard(sortedRecords, stats) {
+  function openBulkImportModal() {
+    document.getElementById('bulkDate').value = getNowStrings().date;
+    document.getElementById('bulkRawText').value = '';
+    document.getElementById('ocrStatusMsg').style.display = 'none';
+    document.getElementById('bulkPreviewWrap').style.display = 'none';
+    document.getElementById('bulkPreviewList').innerHTML = '';
+    bulkCandidates = [];
+    document.getElementById('bulkImportModal').classList.add('open');
+  }
+
+  function setBulkDateOffset(diffDays) {
+    document.getElementById('bulkDate').value = shiftDateStr(getNowStrings().date, diffDays);
+  }
+
+  function normalizeBulkText(raw) {
+    return raw
+      .replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+      .replace(/．/g, '.')
+      .replace(/：/g, ':')
+      .replace(/[（【［]/g, '(')
+      .replace(/[）】］]/g, ')');
+  }
+
+  function parseTempEntries(rawText) {
+    const text = normalizeBulkText(rawText);
+    const results = [];
+    const seen = new Set();
+
+    const p1 = /([34]\d\.\d)\s*(?:℃|°C|°|度)?\s*\(?\s*(\d{1,2})[:時](\d{2})\s*分?\)?/g;
+    let m;
+    while ((m = p1.exec(text)) !== null) {
+      const temp = parseFloat(m[1]);
+      const hh = parseInt(m[2], 10);
+      const mm = parseInt(m[3], 10);
+      if (temp >= 34.0 && temp <= 43.0 && hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) {
+        const timeStr = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+        const key = `${timeStr}_${temp.toFixed(1)}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          results.push({ checked: true, time: timeStr, temp: temp.toFixed(1), memo: '保育園検温' });
+        }
+      }
+    }
+
+    if (results.length === 0) {
+      const p2 = /(\d{1,2})[:時](\d{2})\s*分?\s*\)?\s*[:\-]?\s*([34]\d\.\d)\s*(?:℃|°C|°|度)?/g;
+      while ((m = p2.exec(text)) !== null) {
+        const hh = parseInt(m[1], 10);
+        const mm = parseInt(m[2], 10);
+        const temp = parseFloat(m[3]);
+        if (temp >= 34.0 && temp <= 43.0 && hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) {
+          const timeStr = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+          const key = `${timeStr}_${temp.toFixed(1)}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            results.push({ checked: true, time: timeStr, temp: temp.toFixed(1), memo: '保育園検温' });
+          }
+        }
+      }
+    }
+
+    if (results.length === 0) {
+      const p3 = /([34]\d\.\d)\s*(?:℃|°C|°|度)/g;
+      while ((m = p3.exec(text)) !== null) {
+        const temp = parseFloat(m[1]);
+        if (temp >= 34.0 && temp <= 43.0) {
+          results.push({ checked: true, time: '09:00', temp: temp.toFixed(1), memo: '保育園検温' });
+        }
+      }
+    }
+
+    return results;
+  }
+
+  function handleBulkTextInput() {
+    const raw = document.getElementById('bulkRawText').value;
+    bulkCandidates = parseTempEntries(raw);
+    renderBulkPreview();
+  }
+
+  function renderBulkPreview() {
+    const wrap = document.getElementById('bulkPreviewWrap');
+    const list = document.getElementById('bulkPreviewList');
+    if (bulkCandidates.length === 0) {
+      wrap.style.display = 'none';
+      list.innerHTML = '';
+      return;
+    }
+    wrap.style.display = 'block';
+    list.innerHTML = '';
+    bulkCandidates.forEach((item, idx) => {
+      const row = document.createElement('div');
+      row.className = 'bulk-item-row';
+      row.innerHTML = `
+        <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="bulkCandidates[${idx}].checked = this.checked">
+        <input type="time" value="${item.time}" onchange="bulkCandidates[${idx}].time = this.value">
+        <input type="number" step="0.1" min="34.0" max="43.0" value="${item.temp}" onchange="bulkCandidates[${idx}].temp = this.value">
+        <input type="text" value="${escapeHtml(item.memo)}" placeholder="メモ" onchange="bulkCandidates[${idx}].memo = this.value">
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  function ensureOcrEngine() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      script.onload = () => resolve(window.Tesseract);
+      script.onerror = () => reject(new Error('load_failed'));
+      document.head.appendChild(script);
+    });
+  }
+
+  function preprocessImageForOcr(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const scale = img.width < 1000 ? 2 : 1.5;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imgData.data;
+        for (let i = 0; i < data.length; i += 4) {
+          const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          const contrasted = gray < 185 ? Math.max(0, gray * 0.7) : 255;
+          data[i] = data[i + 1] = data[i + 2] = contrasted;
+        }
+        ctx.putImageData(imgData, 0, 0);
+        URL.revokeObjectURL(url);
+        resolve(canvas);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error('img_error'));
+      };
+      img.src = url;
+    });
+  }
+
+  async function handleBulkImageUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const statusEl = document.getElementById('ocrStatusMsg');
+    statusEl.style.display = 'block';
+    statusEl.textContent = '⏳ 画像から体温と時間を読み取っています...';
+
+    try {
+      const Tesseract = await ensureOcrEngine();
+      const processedCanvas = await preprocessImageForOcr(file);
+      const res = await Tesseract.recognize(processedCanvas, 'eng');
+      const extracted = res?.data?.text || '';
+      const lines = extracted
+        .split('\n')
+        .map(l => l.trim())
+        .filter(l => /[34]\d\.\d/.test(l) || /\d{1,2}:\d{2}/.test(l));
+      document.getElementById('bulkRawText').value = lines.length > 0 ? lines.join('\n') : extracted;
+      handleBulkTextInput();
+
+      if (bulkCandidates.length > 0) {
+        statusEl.textContent = `✅ ${bulkCandidates.length}件の体温を見つけました！下の内容を確認してください`;
+      } else {
+        statusEl.textContent = '⚠️ 自動で見つかりませんでした。文章をコピーして下の枠に貼り付けてみてください';
+      }
+    } catch (e) {
+      statusEl.textContent = '⚠️ 画像の読み取りに失敗しました。通信環境を確認するか、文章をコピーして貼り付けてください';
+    }
+    event.target.value = '';
+  }
+
+  function saveBulkImport() {
+    const date = document.getElementById('bulkDate').value;
+    if (!date) {
+      showToast('検温した日付を選んでください');
+      return;
+    }
+    const selected = bulkCandidates.filter(c => c.checked);
+    if (selected.length === 0) {
+      showToast('取り込む体温が見つかりません');
+      return;
+    }
+    let added = 0;
+    selected.forEach((item, idx) => {
+      const temp = parseFloat(item.temp);
+      if (!isNaN(temp) && temp >= 34.0 && temp <= 43.0 && item.time) {
+        appData.records.push({
+          id: 'rec_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
+          kidId: appData.activeKidId,
+          temp: Math.round(temp * 10) / 10,
+          date,
+          time: item.time,
+          memo: (item.memo || '').trim()
+        });
+        added++;
+      }
+    });
+    if (added > 0) {
+      saveData();
+      closeModal('bulkImportModal');
+      renderAll();
+      showToast(`${added}件の体温をまとめて記録しました！`);
+    }
+  }
+
+  function updateStatusCard(sortedRecords, stats, activeKid) {
     const card = document.getElementById('statusCard');
     const badge = document.getElementById('statusBadge');
     const msg = document.getElementById('statusMsg');
@@ -1278,9 +1750,11 @@
       `${stats.lowLimit.toFixed(1)} 〜 ${stats.normalUpper.toFixed(1)} ℃`;
 
     if (sortedRecords.length === 0) {
-      badge.textContent = 'データなし';
-      msg.textContent = '最初の体温を記録してみよう！';
-      sub.textContent = '普段の体温もいくつか入れると、この子専用の平熱ゾーンが計算されます';
+      badge.textContent = stats.hasCustomBase ? `設定平熱 ${stats.mean.toFixed(1)}℃` : 'データなし';
+      msg.textContent = `${activeKid.name}の最初の体温を記録してみよう！`;
+      sub.textContent = stats.hasCustomBase
+        ? `登録された平熱目安（${stats.mean.toFixed(1)}℃）をもとに判定する準備ができています`
+        : '普段の体温もいくつか入れると、この子専用の平熱ゾーンが計算されます';
       return;
     }
 
@@ -1308,18 +1782,113 @@
       badge.textContent = `最新 ${latest.temp.toFixed(1)}℃（平熱平均 ${diffStr}）`;
       if (latest.temp >= 37.5) {
         msg.textContent = '37.5℃以上あるけど、この子の平熱の範囲内だよ！';
-        sub.textContent = '一般的な目安（37.5℃）ですが、普段から平熱が高めなので様子見で大丈夫そう';
+        sub.textContent = '一般的な目安（37.5℃）より高めですが、普段の平熱範囲内なので様子を見やすい目安です';
       } else if (latest.temp < stats.lowLimit) {
         msg.textContent = 'いつもより少し低めだよ（体を冷やさないでね）';
         sub.textContent = `普段の平均（${stats.mean.toFixed(1)}℃）より少し低めの体温です`;
       } else {
         msg.textContent = 'いつもの平熱だよ！元気に過ごせそう';
         sub.textContent = stats.isDefault
-          ? '※別の日も3日以上記録すると、より正確な「この子基準」に育ちます'
+          ? '※別の日も3日以上記録すると、この子専用の平熱ゾーンの精度が上がります'
           : `この子のいつもの範囲（${stats.lowLimit.toFixed(1)}〜${stats.normalUpper.toFixed(1)}℃）に収まっています`;
       }
     }
   }
+
+  function renderDailySummary(ascRecords, stats, activeKid) {
+    const baseEl = document.getElementById('summaryBaseline');
+    const listEl = document.getElementById('dailySummaryList');
+
+    baseEl.innerHTML = `
+      <span>👦 <b>${escapeHtml(activeKid.name)}</b></span>
+      <span>平熱平均：<b>${stats.mean.toFixed(1)}℃</b></span>
+      <span>平熱ゾーン：<b>${stats.lowLimit.toFixed(1)}〜${stats.normalUpper.toFixed(1)}℃</b></span>
+    `;
+
+    if (ascRecords.length === 0) {
+      listEl.innerHTML = '<p style="font-size:13px; color:var(--text-sub); text-align:center; margin:10px 0;">記録が増えると、ここに1日ごとの経過表が自動でまとまります</p>';
+      return;
+    }
+
+    const byDate = {};
+    ascRecords.forEach(r => {
+      if (!byDate[r.date]) byDate[r.date] = [];
+      byDate[r.date].push(r);
+    });
+
+    const datesDesc = Object.keys(byDate).sort((a, b) => b.localeCompare(a)).slice(0, 7);
+    listEl.innerHTML = '';
+
+    datesDesc.forEach(date => {
+      const items = byDate[date];
+      const maxTemp = Math.max(...items.map(i => i.temp));
+      const maxLevel = classifyTemp(maxTemp, stats);
+      const maxCls = maxLevel === 'fever' ? 'fever' : (maxLevel === 'warn' ? 'warn' : '');
+
+      const chipsHtml = items.map(i => {
+        const lv = classifyTemp(i.temp, stats);
+        const c = lv === 'fever' ? 'fever' : (lv === 'warn' ? 'warn' : '');
+        return `<span class="summary-time-chip">${i.time} <strong class="${c}">${i.temp.toFixed(1)}℃</strong></span>`;
+      }).join('');
+
+      const memos = [];
+      items.forEach(i => {
+        if (i.memo) {
+          i.memo.split('/').map(s => s.trim()).filter(Boolean).forEach(m => {
+            if (!memos.includes(m)) memos.push(m);
+          });
+        }
+      });
+
+      const card = document.createElement('div');
+      card.className = 'summary-day-card';
+      card.innerHTML = `
+        <div class="summary-day-head">
+          <span class="summary-date">${formatDateWithDay(date)}</span>
+          <span class="summary-max ${maxCls}">最高 ${maxTemp.toFixed(1)}℃</span>
+        </div>
+        <div class="summary-chips">${chipsHtml}</div>
+        ${memos.length > 0 ? `<div class="summary-day-memos">📝 ${escapeHtml(memos.join(' / '))}</div>` : ''}
+      `;
+      listEl.appendChild(card);
+    });
+  }
+
+  function copySummaryText() {
+    const activeKid = getActiveKid();
+    const ascRecords = getKidRecordsSorted(activeKid.id, true);
+    const stats = calcStats(ascRecords, activeKid);
+    if (ascRecords.length === 0) {
+      showToast('コピーする記録がまだありません');
+      return;
+    }
+    const byDate = {};
+    ascRecords.forEach(r => {
+      if (!byDate[r.date]) byDate[r.date] = [];
+      byDate[r.date].push(r);
+    });
+    const datesDesc = Object.keys(byDate).sort((a, b) => b.localeCompare(a)).slice(0, 5);
+    const lines = [
+      `【${activeKid.name}の体温経過】`,
+      `普段の平熱平均：${stats.mean.toFixed(1)}℃（いつもの範囲：${stats.lowLimit.toFixed(1)}〜${stats.normalUpper.toFixed(1)}℃）`,
+      ''
+    ];
+    datesDesc.forEach(date => {
+      const items = byDate[date];
+      const maxTemp = Math.max(...items.map(i => i.temp));
+      const detail = items.map(i => `${i.time} ${i.temp.toFixed(1)}℃${i.memo ? `(${i.memo})` : ''}`).join('、');
+      lines.push(`・${formatDateWithDay(date)} [最高${maxTemp.toFixed(1)}℃]：${detail}`);
+    });
+    const text = lines.join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('1日ごとの経過表をコピーしました！');
+      }).catch(() => prompt('以下をコピーしてください', text));
+    } else {
+      prompt('以下をコピーしてください', text);
+    }
+  }
+
   function openSettingsModal() {
     const baseHalf = appData.settings?.baseHalfWidth ?? DEFAULT_SETTINGS.baseHalfWidth;
     document.getElementById('settingHalfWidth').value = baseHalf;
@@ -1406,8 +1975,9 @@
     const h = rect.height;
     ctx.clearRect(0, 0, w, h);
 
-    const allSorted = getKidRecordsSorted(appData.activeKidId, true);
-    const stats = calcStats(allSorted);
+    const activeKid = getActiveKid();
+    const allSorted = getKidRecordsSorted(activeKid.id, true);
+    const stats = calcStats(allSorted, activeKid);
     const data = filterGraphRecords(allSorted);
     plottedPoints = [];
 
@@ -1539,7 +2109,10 @@
     });
   }
 
+  let pendingDeleteRecId = null;
+
   function renderHistory(descRecords, stats) {
+    pendingDeleteRecId = null;
     const list = document.getElementById('historyList');
     document.getElementById('recordCount').textContent = `${descRecords.length}件`;
     if (descRecords.length === 0) {
@@ -1562,7 +2135,7 @@
         </div>
         <div class="history-actions">
           <button type="button" class="btn-sm" onclick="openEditModal('${r.id}')">編集</button>
-          <button type="button" class="btn-sm del" onclick="deleteRecord('${r.id}')">削除</button>
+          <button type="button" class="btn-sm del" id="delRecBtn_${r.id}" onclick="deleteRecord('${r.id}')">削除</button>
         </div>
       `;
       list.appendChild(item);
@@ -1574,7 +2147,18 @@
   }
 
   function deleteRecord(id) {
-    if (!confirm('この記録を削除しますか？')) return;
+    if (pendingDeleteRecId !== id) {
+      pendingDeleteRecId = id;
+      const btn = document.getElementById('delRecBtn_' + id);
+      if (btn) {
+        btn.textContent = '本当に削除？';
+        btn.style.background = '#e76f51';
+        btn.style.color = '#fff';
+      }
+      showToast('もう一度「本当に削除？」を押すと削除します');
+      return;
+    }
+    pendingDeleteRecId = null;
     appData.records = appData.records.filter(r => r.id !== id);
     saveData();
     renderAll();
@@ -1618,33 +2202,80 @@
     document.getElementById(id).classList.remove('open');
   }
 
+  let pendingDeleteKidId = null;
+
+  function showKidStep(step) {
+    const isFirst = appData.kids.length === 0;
+    document.getElementById('kidManageView').style.display = step === 0 ? 'block' : 'none';
+    document.getElementById('kidAddStep1').style.display = step === 1 ? 'block' : 'none';
+    document.getElementById('kidAddStep2').style.display = step === 2 ? 'block' : 'none';
+
+    document.getElementById('kidStep1Title').textContent = isFirst ? 'はじめての登録（1 / 2）' : 'こどもを追加（1 / 2）';
+    document.getElementById('kidStep2Title').textContent = isFirst ? 'はじめての登録（2 / 2）' : 'こどもを追加（2 / 2）';
+    document.getElementById('step1BackBtn').style.display = isFirst ? 'none' : 'block';
+
+    if (step === 1) {
+      const nameInput = document.getElementById('newKidName');
+      nameInput.value = '';
+      setTimeout(() => nameInput.focus(), 50);
+    } else if (step === 2) {
+      const name = document.getElementById('newKidName').value.trim();
+      if (!name) {
+        showKidStep(1);
+        showToast('お名前を入力してください');
+        return;
+      }
+      document.getElementById('step2KidName').textContent = name;
+      const baseInput = document.getElementById('newKidBaseTemp');
+      baseInput.value = '36.5';
+    }
+  }
+
   function openKidModal() {
+    pendingDeleteKidId = null;
     const wrap = document.getElementById('kidManageList');
     wrap.innerHTML = '';
     appData.kids.forEach(kid => {
-      const row = document.createElement('div');
-      row.className = 'kid-manage-item';
-      row.innerHTML = `
-        <input type="text" value="${escapeHtml(kid.name)}" onchange="renameKid('${kid.id}', this.value)">
-        ${appData.kids.length > 1 ? `<button type="button" class="btn-sm del" onclick="removeKid('${kid.id}')">削除</button>` : ''}
+      const box = document.createElement('div');
+      box.className = 'kid-manage-card';
+      box.innerHTML = `
+        <div class="kid-manage-row">
+          <input type="text" value="${escapeHtml(kid.name)}" onchange="renameKid('${kid.id}', this.value)">
+          ${appData.kids.length > 1 ? `<button type="button" class="btn-sm del" id="delKidBtn_${kid.id}" onclick="removeKid('${kid.id}')">削除</button>` : ''}
+        </div>
       `;
-      wrap.appendChild(row);
+      wrap.appendChild(box);
     });
+    showKidStep(0);
     document.getElementById('kidModal').classList.add('open');
   }
 
   function addKid() {
-    const input = document.getElementById('newKidName');
-    const name = input.value.trim();
-    if (!name) return;
-    const newKid = { id: 'kid_' + Date.now(), name };
+    const isFirst = appData.kids.length === 0;
+    const name = document.getElementById('newKidName').value.trim();
+    if (!name) {
+      showKidStep(1);
+      showToast('お名前を入力してください');
+      return;
+    }
+    const rawBase = document.getElementById('newKidBaseTemp').value.trim();
+    let validBase = 36.5;
+    if (rawBase) {
+      const baseVal = parseFloat(rawBase);
+      if (isNaN(baseVal) || baseVal < 35.0 || baseVal > 38.0) {
+        showToast('平熱は35.0〜38.0℃の間で入力してください');
+        return;
+      }
+      validBase = Math.round(baseVal * 10) / 10;
+    }
+
+    const newKid = { id: 'kid_' + Date.now(), name, baseTemp: validBase };
     appData.kids.push(newKid);
     appData.activeKidId = newKid.id;
-    input.value = '';
     saveData();
-    openKidModal();
+    closeModal('kidModal');
     renderAll();
-    showToast(`${name} を追加しました`);
+    showToast(isFirst ? `「${name}」を登録しました！さっそく記録しよう` : `「${name}」を追加しました！`);
   }
 
   function renameKid(id, newName) {
@@ -1660,7 +2291,18 @@
 
   function removeKid(id) {
     if (appData.kids.length <= 1) return;
-    if (!confirm('このお子さまのタブと記録をすべて削除しますか？')) return;
+    if (pendingDeleteKidId !== id) {
+      pendingDeleteKidId = id;
+      const btn = document.getElementById('delKidBtn_' + id);
+      if (btn) {
+        btn.textContent = '本当に削除？';
+        btn.style.background = '#e76f51';
+        btn.style.color = '#fff';
+      }
+      showToast('もう一度「本当に削除？」を押すと削除します');
+      return;
+    }
+    pendingDeleteKidId = null;
     appData.kids = appData.kids.filter(k => k.id !== id);
     appData.records = appData.records.filter(r => r.kidId !== id);
     if (appData.activeKidId === id) {
@@ -1669,13 +2311,15 @@
     saveData();
     openKidModal();
     renderAll();
+    showToast('こどもを削除しました');
   }
 
   function copyShareUrl() {
-    const activeKid = appData.kids.find(k => k.id === appData.activeKidId);
-    const recs = getKidRecordsSorted(appData.activeKidId, true).slice(-40);
+    const activeKid = getActiveKid();
+    const recs = getKidRecordsSorted(activeKid.id, true).slice(-40);
     const payload = {
       k: activeKid.name,
+      b: activeKid.baseTemp,
       r: recs.map(r => [r.id, r.temp, r.date, r.time, r.memo || ''])
     };
     const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
@@ -1706,8 +2350,10 @@
       }
       let targetKid = appData.kids.find(k => k.name === payload.k);
       if (!targetKid) {
-        targetKid = { id: 'kid_' + Date.now(), name: payload.k };
+        targetKid = { id: 'kid_' + Date.now(), name: payload.k, baseTemp: payload.b ?? null };
         appData.kids.push(targetKid);
+      } else if (targetKid.baseTemp === null && typeof payload.b === 'number') {
+        targetKid.baseTemp = payload.b;
       }
       let addedCount = 0;
       const existingIds = new Set(appData.records.map(r => r.id));
@@ -1754,7 +2400,7 @@
         imported.kids.forEach(ik => {
           let localKid = appData.kids.find(k => k.name === ik.name);
           if (!localKid) {
-            localKid = { id: 'kid_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: ik.name };
+            localKid = { id: 'kid_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name: ik.name, baseTemp: ik.baseTemp ?? null };
             appData.kids.push(localKid);
           }
           kidIdMap[ik.id] = localKid.id;
@@ -1780,11 +2426,13 @@
 
   function renderAll() {
     renderTabs();
-    const ascRecords = getKidRecordsSorted(appData.activeKidId, true);
+    const activeKid = getActiveKid();
+    const ascRecords = getKidRecordsSorted(activeKid.id, true);
     const descRecords = [...ascRecords].reverse();
-    const stats = calcStats(ascRecords);
-    updateStatusCard(ascRecords, stats);
+    const stats = calcStats(ascRecords, activeKid);
+    updateStatusCard(ascRecords, stats, activeKid);
     renderGraph();
+    renderDailySummary(ascRecords, stats, activeKid);
     renderHistory(descRecords, stats);
   }
 
@@ -1794,6 +2442,10 @@
   checkIncomingShare();
   resetToNow(false);
   renderAll();
+  if (appData.kids.length === 0) {
+    showKidStep(1);
+    document.getElementById('kidModal').classList.add('open');
+  }
 </script>
 </body>
 </html>
