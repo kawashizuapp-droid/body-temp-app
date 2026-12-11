@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>看板画像・フィーチャーグラフィック作成 (1024x500)</title>
+<style>
+  body {
+    margin: 0;
+    padding: 24px 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+    background: #eef5f3;
+    color: #263238;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  h1 {
+    font-size: 18px;
+    margin: 0;
+    color: #1f7a6f;
+    text-align: center;
+  }
+  p {
+    font-size: 13px;
+    color: #546e7a;
+    margin: 0;
+    text-align: center;
+  }
+  canvas {
+    width: 100%;
+    max-width: 640px;
+    height: auto;
+    border-radius: 14px;
+    box-shadow: 0 8px 24px rgba(38, 50, 56, 0.16);
+    background: #f2f9f7;
+  }
+  button {
+    background: #2a9d8f;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 24px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(42, 157, 143, 0.28);
+  }
+  button:active {
+    background: #1f7a6f;
+  }
+</style>
+</head>
+<body>
+  <h1>看板画像 / フィーチャーグラフィック（1024×500px）</h1>
+  <p>下のボタンを押すと、Google Play提出用の<br>横長PNG画像（1024×500）が保存されます。</p>
+  <canvas id="signCanvas" width="1024" height="500"></canvas>
+  <button type="button" onclick="downloadSign()">📥 看板画像（PNG）を保存</button>
+
+<script>
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawSign() {
+    const canvas = document.getElementById('signCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = 1024, H = 500;
+
+    // ベース背景
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0, '#f2f9f7');
+    bgGrad.addColorStop(1, '#e0f2ee');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // 背景の装飾円
+    ctx.fillStyle = 'rgba(42, 157, 143, 0.10)';
+    ctx.beginPath();
+    ctx.arc(860, 260, 310, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(244, 162, 97, 0.10)';
+    ctx.beginPath();
+    ctx.arc(120, 460, 170, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 左側テキストエリア（安全領域内：x=96〜540）
+    const leftX = 96;
+
+    // ターゲットバッジ
+    ctx.fillStyle = '#2a9d8f';
+    roundRect(ctx, leftX, 82, 310, 44, 22);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 21px "Hiragino Sans", "Yu Gothic", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('平熱が高めな子のための', leftX + 155, 104);
+
+    // メインタイトル
+    ctx.fillStyle = '#263238';
+    ctx.font = 'bold 58px "Hiragino Sans", "Yu Gothic", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText('こどもの熱型表', leftX, 200);
+
+    // アクセント下線
+    ctx.fillStyle = '#f4a261';
+    roundRect(ctx, leftX, 218, 120, 7, 3.5);
+    ctx.fill();
+
+    // サブキャッチ
+    ctx.fillStyle = '#1f7a6f';
+    ctx.font = 'bold 30px "Hiragino Sans", "Yu Gothic", sans-serif';
+    ctx.fillText('37.5℃の壁に悩まない！', leftX, 282);
+
+    // 説明2行
+    ctx.fillStyle = '#455a64';
+    ctx.font = 'bold 22px "Hiragino Sans", "Yu Gothic", sans-serif';
+    ctx.fillText('いつもの「平熱ゾーン」と比べて', leftX, 336);
+    ctx.fillText('迷いやすい体温もひと目で把握', leftX, 372);
+
+    // 下部ミニタグ
+    const tags = ['1日まとめ表', '連絡帳一括取込', '家族共有'];
+    let tagX = leftX;
+    tags.forEach(t => {
+      ctx.font = 'bold 17px "Hiragino Sans", "Yu Gothic", sans-serif';
+      const tw = ctx.measureText(t).width + 26;
+      ctx.fillStyle = '#ffffff';
+      roundRect(ctx, tagX, 402, tw, 34, 17);
+      ctx.fill();
+      ctx.strokeStyle = '#9ad5cd';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#1f7a6f';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(t, tagX + tw / 2, 419);
+      tagX += tw + 10;
+    });
+
+    // 右側ビジュアルカード（アプリ画面イメージ）
+    const cardX = 568, cardY = 64, cardW = 368, cardH = 372;
+
+    // カード影
+    ctx.fillStyle = 'rgba(38, 50, 56, 0.12)';
+    roundRect(ctx, cardX + 4, cardY + 10, cardW, cardH, 24);
+    ctx.fill();
+
+    // カード本体
+    ctx.fillStyle = '#ffffff';
+    roundRect(ctx, cardX, cardY, cardW, cardH, 24);
+    ctx.fill();
+    ctx.strokeStyle = '#cbe5e0';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // カード上部ステータス帯
+    ctx.fillStyle = '#e0f4f1';
+    roundRect(ctx, cardX + 18, cardY + 18, cardW - 36, 86, 14);
+    ctx.fill();
+
+    ctx.fillStyle = '#2a9d8f';
+    roundRect(ctx, cardX + 32, cardY + 28, 168, 26, 13);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 13px "Hiragino Sans", "Yu Gothic", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('いつもの平熱ゾーン内', cardX + 32 + 84, cardY + 41);
+
+    ctx.fillStyle = '#263238';
+    ctx.font = 'bold 20px "Hiragino Sans", "Yu Gothic", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText('平熱平均 37.0℃（36.7〜37.3℃）', cardX + 32, cardY + 86);
+
+    // グラフエリア
+    const gx = cardX + 24, gy = cardY + 124, gw = cardW - 48, gh = 176;
+    ctx.fillStyle = '#fafdfc';
+    roundRect(ctx, gx, gy, gw, gh, 12);
+    ctx.fill();
+    ctx.strokeStyle = '#e2efec';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // 平熱ゾーン帯
+    ctx.fillStyle = 'rgba(42, 157, 143, 0.16)';
+    ctx.fillRect(gx + 12, gy + 64, gw - 24, 62);
+
+    // 平熱ゾーンラベル
+    ctx.fillStyle = '#1f7a6f';
+    ctx.font = 'bold 12px "Hiragino Sans", "Yu Gothic", sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('いつもの平熱ゾーン', gx + gw - 18, gy + 82);
+
+    // 平均破線
+    ctx.save();
+    ctx.strokeStyle = '#2a9d8f';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    ctx.moveTo(gx + 12, gy + 95);
+    ctx.lineTo(gx + gw - 12, gy + 95);
+    ctx.stroke();
+    ctx.restore();
+
+    // 折れ線データ
+    const gPts = [
+      { x: gx + 34,  y: gy + 104, type: 'normal' },
+      { x: gx + 96,  y: gy + 86,  type: 'normal' },
+      { x: gx + 158, y: gy + 96,  type: 'normal' },
+      { x: gx + 220, y: gy + 44,  type: 'warn'   },
+      { x: gx + 284, y: gy + 82,  type: 'normal' }
+    ];
+
+    ctx.strokeStyle = '#2a9d8f';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    gPts.forEach((p, i) => {
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    });
+    ctx.stroke();
+
+    gPts.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+      ctx.fillStyle = p.type === 'warn' ? '#e68a2e' : '#2a9d8f';
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    });
+
+    // 37.5℃吹き出しラベル
+    ctx.fillStyle = '#fef5e7';
+    roundRect(ctx, gx + 168, gy + 10, 128, 24, 8);
+    ctx.fill();
+    ctx.strokeStyle = '#f4a261';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = '#c96a12';
+    ctx.font = 'bold 12px "Hiragino Sans", "Yu Gothic", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('いつもより高め！', gx + 232, gy + 22);
+
+    // カード下部：1日まとめバー
+    ctx.fillStyle = '#f4faf9';
+    roundRect(ctx, cardX + 18, cardY + 312, cardW - 36, 42, 10);
+    ctx.fill();
+    ctx.fillStyle = '#1f7a6f';
+    ctx.font = 'bold 14px "Hiragino Sans", "Yu Gothic", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('先生に見せる1日まとめ表を自動作成', cardX + cardW / 2, cardY + 333);
+  }
+
+  function downloadSign() {
+    const canvas = document.getElementById('signCanvas');
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = 'feature_graphic_1024x500.png';
+    a.click();
+  }
+
+  drawSign();
+</script>
+</body>
+</html>

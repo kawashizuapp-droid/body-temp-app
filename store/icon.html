@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>アプリアイコン作成 (512x512)</title>
+<style>
+  body {
+    margin: 0;
+    padding: 24px 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+    background: #eef5f3;
+    color: #263238;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  h1 {
+    font-size: 18px;
+    margin: 0;
+    color: #1f7a6f;
+  }
+  p {
+    font-size: 13px;
+    color: #546e7a;
+    margin: 0;
+    text-align: center;
+  }
+  .preview-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  canvas {
+    width: 256px;
+    height: 256px;
+    border-radius: 48px;
+    box-shadow: 0 8px 24px rgba(38, 50, 56, 0.18);
+    background: #2a9d8f;
+  }
+  button {
+    background: #2a9d8f;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 24px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(42, 157, 143, 0.28);
+  }
+  button:active {
+    background: #1f7a6f;
+  }
+</style>
+</head>
+<body>
+  <h1>アプリアイコン（512×512px）</h1>
+  <p>下のボタンを押すと、Google Play提出用の<br>正方形PNG画像（512×512）が保存されます。</p>
+  <div class="preview-box">
+    <canvas id="iconCanvas" width="512" height="512"></canvas>
+    <button type="button" onclick="downloadIcon()">📥 アイコン画像（PNG）を保存</button>
+  </div>
+
+<script>
+  function drawIcon() {
+    const canvas = document.getElementById('iconCanvas');
+    const ctx = canvas.getContext('2d');
+    const W = 512, H = 512;
+
+    // 背景グラデーション
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0, '#279688');
+    bgGrad.addColorStop(1, '#3eb8a8');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // やわらかな光沢円
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.beginPath();
+    ctx.arc(130, 120, 210, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 平熱ゾーン帯（下部背景）
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.fillRect(0, 310, W, 118);
+
+    // 平熱平均ライン（破線）
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.lineWidth = 4;
+    ctx.setLineDash([14, 12]);
+    ctx.beginPath();
+    ctx.moveTo(36, 368);
+    ctx.lineTo(W - 36, 368);
+    ctx.stroke();
+    ctx.restore();
+
+    // 体温推移の折れ線グラフ
+    const pts = [
+      { x: 64,  y: 382, warn: false },
+      { x: 164, y: 356, warn: false },
+      { x: 266, y: 374, warn: false },
+      { x: 364, y: 268, warn: true  },
+      { x: 448, y: 342, warn: false }
+    ];
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = 10;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    });
+    ctx.stroke();
+
+    pts.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.warn ? 18 : 13, 0, Math.PI * 2);
+      ctx.fillStyle = p.warn ? '#f4a261' : '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = '#2a9d8f';
+      ctx.lineWidth = 5;
+      ctx.stroke();
+    });
+
+    // 中央〜左上の白い体温計モチーフ（斜め45度）
+    ctx.save();
+    ctx.translate(226, 200);
+    ctx.rotate(-Math.PI / 4);
+
+    // 影
+    ctx.fillStyle = 'rgba(18, 72, 65, 0.22)';
+    roundRect(ctx, -126, -30, 260, 72, 36);
+    ctx.fill();
+
+    // 本体（白）
+    ctx.fillStyle = '#ffffff';
+    roundRect(ctx, -130, -36, 260, 72, 36);
+    ctx.fill();
+
+    // 先端の金属センサー部分
+    ctx.fillStyle = '#cfd8dc';
+    roundRect(ctx, -130, -18, 36, 36, 18);
+    ctx.fill();
+
+    // 液晶表示窓
+    ctx.fillStyle = '#e0f4f1';
+    roundRect(ctx, -64, -20, 112, 40, 10);
+    ctx.fill();
+
+    // 液晶内のミニ波形アイコン
+    ctx.strokeStyle = '#2a9d8f';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-48, 4);
+    ctx.lineTo(-24, 4);
+    ctx.lineTo(-10, -10);
+    ctx.lineTo(6, 10);
+    ctx.lineTo(20, -2);
+    ctx.lineTo(34, -2);
+    ctx.stroke();
+
+    // 右側の丸ボタン
+    ctx.fillStyle = '#f4a261';
+    ctx.beginPath();
+    ctx.arc(84, 0, 15, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function downloadIcon() {
+    const canvas = document.getElementById('iconCanvas');
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = 'app_icon_512.png';
+    a.click();
+  }
+
+  drawIcon();
+</script>
+</body>
+</html>
