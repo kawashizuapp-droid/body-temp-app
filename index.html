@@ -1674,7 +1674,7 @@
     });
   }
 
-  async function handleBulkImageUpload(event) {
+    async function handleBulkImageUpload(event) {
     const file = event.target.files[0];
     if (!file) return;
     const statusEl = document.getElementById('ocrStatusMsg');
@@ -1686,12 +1686,8 @@
       const processedCanvas = await preprocessImageForOcr(file);
       const res = await Tesseract.recognize(processedCanvas, 'eng');
       const extracted = res?.data?.text || '';
-      const lines = extracted
-        .split('\n')
-        .map(l => l.trim())
-        .filter(l => /[34]\d\.\d/.test(l) || /\d{1,2}:\d{2}/.test(l));
-      document.getElementById('bulkRawText').value = lines.length > 0 ? lines.join('\n') : extracted;
-      handleBulkTextInput();
+      bulkCandidates = parseTempEntries(extracted);
+      renderBulkPreview();
 
       if (bulkCandidates.length > 0) {
         statusEl.textContent = `✅ ${bulkCandidates.length}件の体温を見つけました！下の内容を確認してください`;
