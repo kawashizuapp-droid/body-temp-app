@@ -982,17 +982,35 @@
   <section class="card">
     <h2 class="card-title"><span>👨‍👩‍👧‍👦 家族とデータを共有</span></h2>
     <p style="font-size:12px; color:var(--text-sub); margin:0 0 10px;">
-      サーバーを使わず安全にデータを送れます。受け取った側がリンクを開くだけで自動合体します。
+      サーバーを使わず安全にデータを送れます。LINEで送った共有メッセージを相手側のアプリに貼り付けると合体します。
     </p>
     <div class="share-btns">
-      <button type="button" class="btn-outline" onclick="copyShareUrl()">🔗 共有リンク（URL）をコピーしてLINEで送る</button>
+      <button type="button" class="btn-outline" onclick="copyShareUrl()">📤 LINEなどで共有コードを送る</button>
+      <button type="button" class="btn-outline" onclick="openImportCodeModal()">📥 届いた共有コードを取り込む</button>
       <div class="share-row">
-        <button type="button" class="btn-outline" onclick="exportJsonFile()">📤 ファイル保存</button>
-        <button type="button" class="btn-outline" onclick="document.getElementById('importFile').click()">📥 ファイル読込</button>
+        <button type="button" class="btn-outline" onclick="exportJsonFile()">💾 ファイル保存</button>
+        <button type="button" class="btn-outline" onclick="document.getElementById('importFile').click()">📂 ファイル読込</button>
         <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importJsonFile(event)">
       </div>
     </div>
   </section>
+
+  <div class="modal-backdrop" id="importCodeModal">
+    <div class="modal">
+      <h3 class="modal-title">📥 届いた共有コードを取り込む</h3>
+      <p style="font-size:12px; color:var(--text-sub); margin:0 0 10px;">
+        LINEなどで届いた共有メッセージをコピーして、下の枠に貼り付けてください（案内文ごと貼り付けて大丈夫です）。
+      </p>
+      <div class="form-group">
+        <textarea id="importCodeInput" rows="4" placeholder="ここに届いたメッセージを貼り付け"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" style="background:#eee; border:none; color:#333;" onclick="closeModal('importCodeModal')">閉じる</button>
+        <button type="button" style="background:var(--primary); border:none; color:#fff;" onclick="importShareCode()">取り込む</button>
+      </div>
+    </div>
+  </div>
+
 </main>
 
 <footer>
@@ -1861,7 +1879,7 @@
     const byDate = {};
     ascRecords.forEach(r => {
       if (!byDate[r.date]) byDate[r.date] = [];
-      byDate[r.date].push(r);
+      b:Date[r.date].push(r);
     });
     const datesDesc = Object.keys(byDate).sort((a, b) => b.localeCompare(a)).slice(0, 5);
     const lines = [
@@ -2310,26 +2328,100 @@
     showToast('こどもを削除しました');
   }
 
+    function isAndroidApp() {
+    return typeof window.AndroidBridge !== 'undefined' && typeof window.AndroidBridge.shareText === 'function';
+  }
+
   function copyShareUrl() {
     const activeKid = getActiveKid();
     const recs = getKidRecordsSorted(activeKid.id, true).slice(-40);
+    if (recs.length === 0) {
+      showToast('共有する記録がまだありません');
+      return;
+    }
     const payload = {
       k: activeKid.name,
       b: activeKid.baseTemp,
       r: recs.map(r => [r.id, r.temp, r.date, r.time, r.memo || ''])
     };
     const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-    const baseUrl = location.href.split('#')[0].split('?')[0];
-    const shareUrl = `${baseUrl}#share=${encoded}`;
+    const shareMessage = [
+      `【こどもの熱型表】${activeKid.name}の体温記録（${recs.length}件）`,
+      `アプリ内の「届いた共有コードを取り込む」にこのメッセージごと貼り付けてください。`,
+      ``,
+      `NETSUKEIHYO:${encoded}`
+    ].join('\n');
+
+    if (isAndroidApp()) {
+      window.AndroidBridge.shareText(shareMessage);
+      return;
+    }
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(shareUrl).then(() => {
-        showToast('共有リンクをコピーしました！LINEに貼って送れます');
-      }).catch(() => prompt('以下のリンクをコピーしてください', shareUrl));
+      navigator.clipboard.writeText(shareMessage).then(() => {
+        showToast('共有メッセージをコピーしました！LINEに貼って送れます');
+      }).catch(() => prompt('以下をコピーしてください', shareMessage));
     } else {
-      prompt('以下のリンクをコピーしてください', shareUrl);
+      prompt('以下をコピーしてください', shareMessage);
     }
   }
+
+  function openImportCodeModal() {
+    document.getElementById('importCodeInput').value = '';
+    document.getElementById('importCodeModal').classList.add('open');
+  }
+
+  function importShareCode() {
+    const raw = document.getElementById('importCodeInput').value.trim();
+    if (!raw) {
+      showToast('共有メッセージを貼り付けてください');
+      return;
+    }
+    try {
+      const match = raw.match(/NETSUKEIHYO:([A-Za-z0-9+/=\s]+)/);
+      const encoded = (match ? match[1] : raw).replace(/\s+/g, '');
+      const jsonStr = decodeURIComponent(escape(atob(encoded)));
+      const payload = JSON.parse(jsonStr);
+
+      if (!payload || !payload.k || !Array.isArray(payload.r)) {
+        showToast('正しい共有コードではありません');
+        return;
+      }
+
+      let targetKid = appData.kids.find(k => k.name === payload.k);
+      if (!targetKid) {
+        targetKid = { id: 'kid_' + Date.now(), name: payload.k, baseTemp: payload.b ?? null };
+        appData.kids.push(targetKid);
+      } else if (targetKid.baseTemp === null && typeof payload.b === 'number') {
+        targetKid.baseTemp = payload.b;
+      }
+
+      let addedCount = 0;
+      const existingIds = new Set(appData.records.map(r => r.id));
+      payload.r.forEach(item => {
+        const [id, temp, date, time, memo] = item;
+        if (!existingIds.has(id)) {
+          appData.records.push({ id, kidId: targetKid.id, temp, date, time, memo });
+          addedCount++;
+        }
+      });
+
+      appData.activeKidId = targetKid.id;
+      saveData();
+      closeModal('importCodeModal');
+      renderAll();
+
+      if (addedCount > 0) {
+        showToast(`「${payload.k}」の記録を${addedCount}件取り込みました！`);
+      } else {
+        showToast('新しい記録はありませんでした（すべて取り込み済みです）');
+      }
+    } catch (e) {
+      console.error(e);
+      showToast('共有コードの読み取りに失敗しました');
+    }
+  }
+
 
   function checkIncomingShare() {
     const hash = location.hash;
