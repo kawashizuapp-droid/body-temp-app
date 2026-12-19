@@ -987,6 +987,9 @@
     <div class="share-btns">
       <button type="button" class="btn-outline" onclick="copyShareUrl()">📤 LINEなどで共有コードを送る</button>
       <button type="button" class="btn-outline" onclick="openImportCodeModal()">📥 届いた共有コードを取り込む</button>
+      <p style="font-size:11.5px; color:var(--text-sub); margin:8px 0 0; padding-top:10px; border-top:1px dashed var(--border); line-height:1.5;">
+        ※記録は端末内に保存されます。機種変更・アプリの削除・データ消去などをすると記録も消えるため、移行前のほか、定期的に「ファイル保存」でバックアップしてください。
+      </p>
       <div class="share-row">
         <button type="button" class="btn-outline" onclick="exportJsonFile()">💾 ファイル保存</button>
         <button type="button" class="btn-outline" onclick="document.getElementById('importFile').click()">📂 ファイル読込</button>
@@ -994,6 +997,7 @@
       </div>
     </div>
   </section>
+
 
   <div class="modal-backdrop" id="importCodeModal">
     <div class="modal">
