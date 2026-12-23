@@ -1,849 +1,849 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>こどもの熱型表 - 平熱が高めな子の体温グラフ</title>
-<style>
-  :root {
-    --bg: #f2f9f7;
-    --card: #ffffff;
-    --primary: #2a9d8f;
-    --primary-dark: #1f7a6f;
-    --primary-light: #e0f4f1;
-    --accent: #f4a261;
-    --danger: #e76f51;
-    --danger-light: #fdece8;
-    --warn-light: #fef5e7;
-    --text: #263238;
-    --text-sub: #607d8b;
-    --border: #d5e8e4;
-    --radius: 16px;
-  }
-  * {
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-  }
-  body {
-    margin: 0;
-    padding: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-    background-color: var(--bg);
-    color: var(--text);
-    line-height: 1.5;
-    padding-bottom: 40px;
-  }
-  header {
-    background: linear-gradient(135deg, #2a9d8f, #3bb2a3);
-    color: #fff;
-    padding: 14px 16px 10px;
-    position: sticky;
-    top: 0;
-    z-index: 20;
-    box-shadow: 0 2px 8px rgba(42, 157, 143, 0.2);
-  }
-  .header-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-  .app-title {
-    font-size: 18px;
-    font-weight: 700;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-  }
-  .header-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-shrink: 0;
-  }
-  .btn-header {
-    background: rgba(255, 255, 255, 0.22);
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    color: #fff;
-    font-size: 12px;
-    font-weight: 600;
-    padding: 5px 10px;
-    border-radius: 20px;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .kid-tabs {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-  }
-  .kid-tabs::-webkit-scrollbar {
-    display: none;
-  }
-  .kid-tab {
-    background: rgba(255, 255, 255, 0.2);
-    color: #fff;
-    border: none;
-    border-radius: 20px;
-    padding: 6px 14px;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    white-space: nowrap;
-    flex-shrink: 0;
-    transition: all 0.15s;
-  }
-  .kid-tab.active {
-    background: #fff;
-    color: var(--primary-dark);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-  }
-  .container {
-    max-width: 600px;
-    margin: 0 auto;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .card {
-    background: var(--card);
-    border-radius: var(--radius);
-    padding: 16px;
-    box-shadow: 0 2px 10px rgba(38, 50, 56, 0.05);
-    border: 1px solid var(--border);
-  }
-  .card-title {
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--primary-dark);
-    margin: 0 0 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .status-card {
-    background: var(--primary-light);
-    border: 1.5px solid #9ad5cd;
-  }
-  .status-card.warn {
-    background: var(--warn-light);
-    border-color: #f6c88f;
-  }
-  .status-card.fever {
-    background: var(--danger-light);
-    border-color: #f2a996;
-  }
-  .status-badge {
-    display: inline-block;
-    font-size: 12px;
-    font-weight: 700;
-    padding: 3px 10px;
-    border-radius: 12px;
-    background: var(--primary);
-    color: #fff;
-    margin-bottom: 6px;
-  }
-  .status-card.warn .status-badge { background: #e68a2e; }
-  .status-card.fever .status-badge { background: var(--danger); }
-  .status-msg {
-    font-size: 17px;
-    font-weight: 700;
-    margin: 0 0 4px;
-    color: var(--text);
-  }
-  .status-sub {
-    font-size: 12px;
-    color: var(--text-sub);
-    margin: 0 0 10px;
-  }
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-    background: rgba(255, 255, 255, 0.82);
-    padding: 10px 12px;
-    border-radius: 12px;
-  }
-  .stat-item {
-    min-width: 0;
-    text-align: center;
-  }
-  .stat-label {
-    font-size: 11px;
-    color: var(--text-sub);
-    display: block;
-  }
-  .stat-val {
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--text);
-  }
-  .btn-bulk-open {
-    background: var(--primary-light);
-    border: 1.5px solid #80cbc4;
-    color: var(--primary-dark);
-    font-size: 12px;
-    font-weight: 700;
-    padding: 5px 10px;
-    border-radius: 10px;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .form-row {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 12px;
-    align-items: stretch;
-  }
-  .form-group {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  label {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--text-sub);
-    margin-bottom: 4px;
-  }
-  .temp-label-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 6px;
-  }
-  .temp-label-row > label {
-    margin-bottom: 0;
-  }
-  .temp-mode-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    margin-bottom: 0;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--primary-dark);
-    background: var(--primary-light);
-    padding: 4px 10px;
-    border-radius: 12px;
-    cursor: pointer;
-    user-select: none;
-  }
-  .temp-mode-toggle input[type="checkbox"] {
-    width: 15px;
-    height: 15px;
-    margin: 0;
-    accent-color: var(--primary);
-    cursor: pointer;
-  }
-  input[type="number"],
-  input[type="date"],
-  input[type="time"],
-  input[type="text"],
-  textarea {
-    width: 100%;
-    min-width: 0;
-    padding: 0 10px;
-    font-size: 16px;
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
-    background: #fafdfc;
-    color: var(--text);
-    font-family: inherit;
-    -webkit-appearance: none;
-    appearance: none;
-  }
-  input[type="number"],
-  input[type="date"],
-  input[type="time"],
-  input[type="text"] {
-    height: 44px;
-  }
-  textarea {
-    padding: 10px;
-    line-height: 1.45;
-    resize: vertical;
-    min-height: 68px;
-  }
-  input:focus,
-  textarea:focus {
-    outline: none;
-    border-color: var(--primary);
-    background: #fff;
-  }
-  .temp-input-wrap {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .temp-input-wrap input {
-    font-size: 22px;
-    font-weight: 700;
-    text-align: center;
-    height: 48px;
-  }
-  .drum-picker-box {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 132px;
-    background: #f4faf9;
-    border: 1.5px solid var(--border);
-    border-radius: 14px;
-    overflow: hidden;
-    user-select: none;
-  }
-  .drum-highlight {
-    position: absolute;
-    top: 44px;
-    left: 10px;
-    right: 10px;
-    height: 44px;
-    background: #ffffff;
-    border: 1.5px solid #9ad5cd;
-    border-radius: 10px;
-    box-shadow: 0 2px 6px rgba(42, 157, 143, 0.1);
-    pointer-events: none;
-    z-index: 1;
-  }
-  .drum-fade-top,
-  .drum-fade-bot {
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 36px;
-    pointer-events: none;
-    z-index: 3;
-  }
-  .drum-fade-top {
-    top: 0;
-    background: linear-gradient(to bottom, rgba(244, 250, 249, 0.92), rgba(244, 250, 249, 0));
-  }
-  .drum-fade-bot {
-    bottom: 0;
-    background: linear-gradient(to top, rgba(244, 250, 249, 0.92), rgba(244, 250, 249, 0));
-  }
-  .drum-wheel {
-    position: relative;
-    z-index: 2;
-    width: 84px;
-    height: 132px;
-    overflow-y: scroll;
-    scroll-snap-type: y mandatory;
-    overscroll-behavior-y: contain;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-  .drum-wheel::-webkit-scrollbar {
-    display: none;
-  }
-  .drum-pad {
-    height: 44px;
-    flex-shrink: 0;
-  }
-  .drum-item {
-    height: 44px;
-    line-height: 44px;
-    scroll-snap-align: center;
-    text-align: center;
-    font-size: 19px;
-    font-weight: 600;
-    color: #90a4ae;
-    cursor: pointer;
-    transition: transform 0.1s, color 0.1s, font-size 0.1s;
-  }
-  .drum-item.selected {
-    font-size: 25px;
-    font-weight: 700;
-    color: var(--primary-dark);
-  }
-  .drum-sep {
-    position: relative;
-    z-index: 2;
-    font-size: 26px;
-    font-weight: 700;
-    color: var(--primary-dark);
-    padding: 0 2px;
-    pointer-events: none;
-  }
-  .drum-unit {
-    position: relative;
-    z-index: 2;
-    font-size: 17px;
-    font-weight: 700;
-    color: var(--text-sub);
-    padding-left: 4px;
-    pointer-events: none;
-  }
-  .btn-step {
-    width: 44px;
-    height: 48px;
-    flex-shrink: 0;
-    border: 1.5px solid var(--border);
-    background: var(--primary-light);
-    color: var(--primary-dark);
-    font-size: 18px;
-    font-weight: 700;
-    border-radius: 10px;
-    cursor: pointer;
-  }
-  .btn-now {
-    height: 44px;
-    padding: 0 10px;
-    flex-shrink: 0;
-    border: 1.5px solid var(--border);
-    background: #f1f7f6;
-    color: var(--primary-dark);
-    font-size: 12px;
-    font-weight: 700;
-    border-radius: 10px;
-    cursor: pointer;
-    align-self: flex-end;
-  }
-  .memo-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 6px;
-  }
-  .memo-chip {
-    background: #f1f7f6;
-    border: 1px solid var(--border);
-    color: var(--text-sub);
-    font-size: 12px;
-    padding: 5px 10px;
-    border-radius: 14px;
-    cursor: pointer;
-  }
-  .btn-primary {
-    width: 100%;
-    height: 48px;
-    background: var(--primary);
-    color: #fff;
-    border: none;
-    border-radius: 12px;
-    font-size: 16px;
-    font-weight: 700;
-    cursor: pointer;
-    margin-top: 4px;
-    box-shadow: 0 3px 8px rgba(42, 157, 143, 0.25);
-  }
-  .btn-primary:active {
-    background: var(--primary-dark);
-    transform: translateY(1px);
-  }
-  .graph-controls {
-    display: flex;
-    gap: 4px;
-    flex-wrap: wrap;
-  }
-  .btn-range {
-    font-size: 11px;
-    padding: 4px 8px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: #fff;
-    color: var(--text-sub);
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .btn-range.active {
-    background: var(--primary);
-    color: #fff;
-    border-color: var(--primary);
-  }
-  .custom-range-bar {
-    display: none;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 10px;
-    padding: 8px;
-    background: #f4faf9;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-  }
-  .custom-range-bar.open {
-    display: flex;
-  }
-  .custom-range-bar input[type="date"] {
-    flex: 1;
-    min-width: 0;
-    height: 36px;
-    font-size: 13px;
-    padding: 0 6px;
-  }
-  .canvas-wrap {
-    width: 100%;
-    position: relative;
-  }
-  canvas {
-    width: 100%;
-    height: 230px;
-    display: block;
-    border-radius: 10px;
-    background: #fcfffe;
-  }
-  .graph-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    font-size: 11px;
-    color: var(--text-sub);
-    margin-top: 8px;
-  }
-  .legend-item {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-  }
-  .dot-normal { width: 8px; height: 8px; border-radius: 50%; background: #2a9d8f; }
-  .dot-warn { width: 8px; height: 8px; border-radius: 50%; background: #e68a2e; }
-  .dot-fever { width: 8px; height: 8px; border-radius: 50%; background: #e76f51; }
-  .line-avg { width: 14px; border-top: 2px dashed #2a9d8f; }
-  .zone-box { width: 12px; height: 10px; background: rgba(42, 157, 143, 0.16); border-radius: 2px; }
-  .point-tooltip {
-    margin-top: 8px;
-    padding: 8px 10px;
-    background: var(--primary-light);
-    border-radius: 8px;
-    font-size: 13px;
-    color: var(--text);
-    min-height: 36px;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-  .summary-baseline {
-    background: #f4faf9;
-    border: 1px solid #bce3dd;
-    border-radius: 10px;
-    padding: 8px 12px;
-    font-size: 12px;
-    color: var(--text);
-    margin-bottom: 10px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 14px;
-    align-items: center;
-  }
-  .summary-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .summary-day-card {
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 10px 12px;
-    background: #fafdfc;
-  }
-  .summary-day-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 6px;
-    padding-bottom: 6px;
-    border-bottom: 1px dashed var(--border);
-  }
-  .summary-date {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--text);
-  }
-  .summary-max {
-    font-size: 12px;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 10px;
-    background: var(--primary-light);
-    color: var(--primary-dark);
-  }
-  .summary-max.warn {
-    background: var(--warn-light);
-    color: #c96a12;
-  }
-  .summary-max.fever {
-    background: var(--danger-light);
-    color: var(--danger);
-  }
-  .summary-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .summary-time-chip {
-    font-size: 12px;
-    padding: 3px 8px;
-    border-radius: 8px;
-    background: #fff;
-    border: 1px solid var(--border);
-    color: var(--text);
-  }
-  .summary-time-chip strong.warn { color: #d97719; }
-  .summary-time-chip strong.fever { color: var(--danger); }
-  .summary-day-memos {
-    margin-top: 6px;
-    font-size: 12px;
-    color: var(--text-sub);
-  }
-  .history-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .history-item {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 8px;
-    padding: 10px 12px;
-    border-radius: 12px;
-    background: #f9fcfb;
-    border: 1px solid var(--border);
-  }
-  .history-main {
-    min-width: 0;
-    flex: 1;
-  }
-  .history-top {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .history-temp {
-    font-size: 18px;
-    font-weight: 700;
-    color: var(--primary-dark);
-  }
-  .history-temp.warn { color: #d97719; }
-  .history-temp.fever { color: var(--danger); }
-  .history-dt {
-    font-size: 12px;
-    color: var(--text-sub);
-  }
-  .history-memo {
-    font-size: 12px;
-    color: var(--text);
-    margin-top: 4px;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-  .history-actions {
-    display: flex;
-    gap: 6px;
-    flex-shrink: 0;
-  }
-  .btn-sm {
-    padding: 6px 10px;
-    font-size: 12px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-    background: #fff;
-    color: var(--text);
-    cursor: pointer;
-  }
-  .btn-sm.del {
-    color: var(--danger);
-    border-color: #f3c6bb;
-  }
-  .share-btns {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .btn-outline {
-    width: 100%;
-    height: 44px;
-    background: #fff;
-    color: var(--primary-dark);
-    border: 1.5px solid var(--primary);
-    border-radius: 12px;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .share-row {
-    display: flex;
-    gap: 8px;
-  }
-  .share-row .btn-outline {
-    flex: 1;
-    min-width: 0;
-    font-size: 13px;
-  }
-  .modal-backdrop {
-    display: none;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0, 0, 0, 0.45);
-    z-index: 50;
-  }
-  .modal-backdrop.open {
-    display: block;
-  }
-  .modal {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    background: #fff;
-    border-radius: 16px;
-    padding: 18px;
-    width: calc(100% - 32px);
-    max-width: 440px;
-    max-height: 85vh;
-    overflow-y: auto;
-    z-index: 51;
-    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
-  }
-  .modal-title {
-    font-size: 16px;
-    font-weight: 700;
-    margin: 0 0 12px;
-    color: var(--primary-dark);
-  }
-  .modal-footer {
-    display: flex;
-    gap: 8px;
-    margin-top: 14px;
-  }
-  .modal-footer button {
-    flex: 1;
-    min-width: 0;
-    height: 42px;
-    border-radius: 10px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-  .kid-manage-card {
-    background: #f9fcfb;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 10px;
-    margin-bottom: 8px;
-  }
-  .kid-manage-row {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-  }
-  .kid-manage-row input[type="text"] {
-    flex: 1;
-    min-width: 0;
-    height: 38px;
-    font-size: 14px;
-  }
-  .bulk-preview-list {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 8px;
-  }
-  .bulk-item-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: #f4faf9;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 8px;
-  }
-  .bulk-item-row input[type="checkbox"] {
-    width: 18px;
-    height: 18px;
-    accent-color: var(--primary);
-    flex-shrink: 0;
-  }
-  .bulk-item-row input[type="time"] {
-    width: 96px;
-    height: 36px;
-    font-size: 14px;
-    padding: 0 6px;
-    flex-shrink: 0;
-  }
-  .bulk-item-row input[type="number"] {
-    width: 78px;
-    height: 36px;
-    font-size: 15px;
-    font-weight: 700;
-    text-align: center;
-    padding: 0 4px;
-    flex-shrink: 0;
-  }
-  .bulk-item-row input[type="text"] {
-    flex: 1;
-    min-width: 0;
-    height: 36px;
-    font-size: 13px;
-    padding: 0 8px;
-  }
-  .setting-box {
-    background: #f4faf9;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px;
-    margin-bottom: 12px;
-  }
-  .slider-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 8px 0;
-  }
-  input[type="range"] {
-    flex: 1;
-    min-width: 0;
-    accent-color: var(--primary);
-  }
-  .preview-list {
-    font-size: 12px;
-    color: var(--text-sub);
-    line-height: 1.7;
-    margin: 6px 0 0;
-    padding-left: 16px;
-  }
-  .toast {
-    position: fixed;
-    bottom: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(38, 50, 56, 0.92);
-    color: #fff;
-    padding: 10px 18px;
-    border-radius: 24px;
-    font-size: 13px;
-    font-weight: 600;
-    z-index: 100;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s;
-    white-space: nowrap;
-  }
-  .toast.show {
-    opacity: 1;
-  }
-  footer {
-    text-align: center;
-    font-size: 11px;
-    color: var(--text-sub);
-    padding: 8px 16px;
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>こどもの熱型表 - 平熱が高めな子の体温グラフ</title>
+  <style>
+    :root {
+      --bg: #f2f9f7;
+      --card: #ffffff;
+      --primary: #2a9d8f;
+      --primary-dark: #1f7a6f;
+      --primary-light: #e0f4f1;
+      --accent: #f4a261;
+      --danger: #e76f51;
+      --danger-light: #fdece8;
+      --warn-light: #fef5e7;
+      --text: #263238;
+      --text-sub: #607d8b;
+      --border: #d5e8e4;
+      --radius: 16px;
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 40px;
+    }
+    header {
+      background: linear-gradient(135deg, #2a9d8f, #3bb2a3);
+      color: #fff;
+      padding: 14px 16px 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(42, 157, 143, 0.2);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .app-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn-header {
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 20px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .kid-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .kid-tabs::-webkit-scrollbar {
+      display: none;
+    }
+    .kid-tab {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .kid-tab.active {
+      background: #fff;
+      color: var(--primary-dark);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(38, 50, 56, 0.05);
+      border: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .status-card {
+      background: var(--primary-light);
+      border: 1.5px solid #9ad5cd;
+    }
+    .status-card.warn {
+      background: var(--warn-light);
+      border-color: #f6c88f;
+    }
+    .status-card.fever {
+      background: var(--danger-light);
+      border-color: #f2a996;
+    }
+    .status-badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .status-card.warn .status-badge { background: #e68a2e; }
+    .status-card.fever .status-badge { background: var(--danger); }
+    .status-msg {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 4px;
+      color: var(--text);
+    }
+    .status-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin: 0 0 10px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.82);
+      padding: 10px 12px;
+      border-radius: 12px;
+    }
+    .stat-item {
+      min-width: 0;
+      text-align: center;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-sub);
+      display: block;
+    }
+    .stat-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .btn-bulk-open {
+      background: var(--primary-light);
+      border: 1.5px solid #80cbc4;
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .form-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: stretch;
+    }
+    .form-group {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+    .temp-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .temp-label-row > label {
+      margin-bottom: 0;
+    }
+    .temp-mode-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 0;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 4px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .temp-mode-toggle input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    input[type="text"],
+    textarea {
+      width: 100%;
+      min-width: 0;
+      padding: 0 10px;
+      font-size: 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #fafdfc;
+      color: var(--text);
+      font-family: inherit;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    input[type="text"] {
+      height: 44px;
+    }
+    textarea {
+      padding: 10px;
+      line-height: 1.45;
+      resize: vertical;
+      min-height: 68px;
+    }
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #fff;
+    }
+    .temp-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .temp-input-wrap input {
+      font-size: 22px;
+      font-weight: 700;
+      text-align: center;
+      height: 48px;
+    }
+    .drum-picker-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 132px;
+      background: #f4faf9;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      user-select: none;
+    }
+    .drum-highlight {
+      position: absolute;
+      top: 44px;
+      left: 10px;
+      right: 10px;
+      height: 44px;
+      background: #ffffff;
+      border: 1.5px solid #9ad5cd;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(42, 157, 143, 0.1);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .drum-fade-top,
+    .drum-fade-bot {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 36px;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .drum-fade-top {
+      top: 0;
+      background: linear-gradient(to bottom, rgba(244, 250, 249, 0.92), rgba(244, 250, 249, 0));
+    }
+    .drum-fade-bot {
+      bottom: 0;
+      background: linear-gradient(to top, rgba(244, 250, 249, 0.92), rgba(244, 250, 249, 0));
+    }
+    .drum-wheel {
+      position: relative;
+      z-index: 2;
+      width: 84px;
+      height: 132px;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .drum-wheel::-webkit-scrollbar {
+      display: none;
+    }
+    .drum-pad {
+      height: 44px;
+      flex-shrink: 0;
+    }
+    .drum-item {
+      height: 44px;
+      line-height: 44px;
+      scroll-snap-align: center;
+      text-align: center;
+      font-size: 19px;
+      font-weight: 600;
+      color: #90a4ae;
+      cursor: pointer;
+      transition: transform 0.1s, color 0.1s, font-size 0.1s;
+    }
+    .drum-item.selected {
+      font-size: 25px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+    .drum-sep {
+      position: relative;
+      z-index: 2;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      padding: 0 2px;
+      pointer-events: none;
+    }
+    .drum-unit {
+      position: relative;
+      z-index: 2;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-sub);
+      padding-left: 4px;
+      pointer-events: none;
+    }
+    .btn-step {
+      width: 44px;
+      height: 48px;
+      flex-shrink: 0;
+      border: 1.5px solid var(--border);
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 18px;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    .btn-now {
+      height: 44px;
+      padding: 0 10px;
+      flex-shrink: 0;
+      border: 1.5px solid var(--border);
+      background: #f1f7f6;
+      color: var(--primary-dark);
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      align-self: flex-end;
+    }
+    .memo-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .memo-chip {
+      background: #f1f7f6;
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+    .btn-primary {
+      width: 100%;
+      height: 48px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+      box-shadow: 0 3px 8px rgba(42, 157, 143, 0.25);
+    }
+    .btn-primary:active {
+      background: var(--primary-dark);
+      transform: translateY(1px);
+    }
+    .graph-controls {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .btn-range {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-sub);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-range.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .custom-range-bar {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 8px;
+      background: #f4faf9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .custom-range-bar.open {
+      display: flex;
+    }
+    .custom-range-bar input[type="date"] {
+      flex: 1;
+      min-width: 0;
+      height: 36px;
+      font-size: 13px;
+      padding: 0 6px;
+    }
+    .canvas-wrap {
+      width: 100%;
+      position: relative;
+    }
+    canvas {
+      width: 100%;
+      height: 230px;
+      display: block;
+      border-radius: 10px;
+      background: #fcfffe;
+    }
+    .graph-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-top: 8px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .dot-normal { width: 8px; height: 8px; border-radius: 50%; background: #2a9d8f; }
+    .dot-warn { width: 8px; height: 8px; border-radius: 50%; background: #e68a2e; }
+    .dot-fever { width: 8px; height: 8px; border-radius: 50%; background: #e76f51; }
+    .line-avg { width: 14px; border-top: 2px dashed #2a9d8f; }
+    .zone-box { width: 12px; height: 10px; background: rgba(42, 157, 143, 0.16); border-radius: 2px; }
+    .point-tooltip {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: var(--primary-light);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--text);
+      min-height: 36px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .summary-baseline {
+      background: #f4faf9;
+      border: 1px solid #bce3dd;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: var(--text);
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      align-items: center;
+    }
+    .summary-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .summary-day-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #fafdfc;
+    }
+    .summary-day-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .summary-date {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .summary-max {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+    .summary-max.warn {
+      background: var(--warn-light);
+      color: #c96a12;
+    }
+    .summary-max.fever {
+      background: var(--danger-light);
+      color: var(--danger);
+    }
+    .summary-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .summary-time-chip {
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .summary-time-chip strong.warn { color: #d97719; }
+    .summary-time-chip strong.fever { color: var(--danger); }
+    .summary-day-memos {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .history-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f9fcfb;
+      border: 1px solid var(--border);
+    }
+    .history-main {
+      min-width: 0;
+      flex: 1;
+    }
+    .history-top {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .history-temp {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+    .history-temp.warn { color: #d97719; }
+    .history-temp.fever { color: var(--danger); }
+    .history-dt {
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+    .history-memo {
+      font-size: 12px;
+      color: var(--text);
+      margin-top: 4px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .history-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn-sm.del {
+      color: var(--danger);
+      border-color: #f3c6bb;
+    }
+    .share-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .btn-outline {
+      width: 100%;
+      height: 44px;
+      background: #fff;
+      color: var(--primary-dark);
+      border: 1.5px solid var(--primary);
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .share-row {
+      display: flex;
+      gap: 8px;
+    }
+    .share-row .btn-outline {
+      flex: 1;
+      min-width: 0;
+      font-size: 13px;
+    }
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 50;
+    }
+    .modal-backdrop.open {
+      display: block;
+    }
+    .modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      width: calc(100% - 32px);
+      max-width: 440px;
+      max-height: 85vh;
+      overflow-y: auto;
+      z-index: 51;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+    }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 12px;
+      color: var(--primary-dark);
+    }
+    .modal-footer {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .modal-footer button {
+      flex: 1;
+      min-width: 0;
+      height: 42px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .kid-manage-card {
+      background: #f9fcfb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .kid-manage-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .kid-manage-row input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      height: 38px;
+      font-size: 14px;
+    }
+    .bulk-preview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .bulk-item-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f4faf9;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+    }
+    .bulk-item-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+    .bulk-item-row input[type="time"] {
+      width: 96px;
+      height: 36px;
+      font-size: 14px;
+      padding: 0 6px;
+      flex-shrink: 0;
+    }
+    .bulk-item-row input[type="number"] {
+      width: 78px;
+      height: 36px;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+      padding: 0 4px;
+      flex-shrink: 0;
+    }
+    .bulk-item-row input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      height: 36px;
+      font-size: 13px;
+      padding: 0 8px;
+    }
+    .setting-box {
+      background: #f4faf9;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0;
+    }
+    input[type="range"] {
+      flex: 1;
+      min-width: 0;
+      accent-color: var(--primary);
+    }
+    .preview-list {
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.7;
+      margin: 6px 0 0;
+      padding-left: 16px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(38, 50, 56, 0.92);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 24px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+    }
+    footer {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-sub);
+      padding: 8px 16px;
+    }
+  </style>
 </head>
 <body>
 <header>
@@ -1017,10 +1017,6 @@
 
 </main>
 
-<footer>
-  ※本アプリは家庭内の健康記録・可視化ツールであり、医療診断を行うものではありません。症状が気になるときは医療機関へご相談ください。
-</footer>
-
 <div class="modal-backdrop" id="bulkImportModal">
   <div class="modal">
     <h3 class="modal-title">📋 保育園の連絡帳から一括取込</h3>
@@ -1145,7 +1141,7 @@
 
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal">
-    <h3 class="modal-title">⚙️ 平熱ゾーンの判定設定</h3>
+    <h3 class="modal-title">⚙️ 設定</h3>
     <div class="setting-box">
       <label for="settingHalfWidth">平熱ゾーンの広さ（片側の目安）</label>
       <div class="slider-row">
@@ -1158,6 +1154,15 @@
         一般的な平熱（36.5℃）との差に応じて、上下の幅が自動でバランス調整されます：
       </p>
       <ul class="preview-list" id="settingPreviewList"></ul>
+    </div>
+    <div class="setting-box" style="margin-bottom:0;">
+      <label style="display:block; margin-bottom:6px;">このアプリについて</label>
+      <button type="button" class="btn-outline" style="height:40px; font-size:13px; margin-bottom:8px;" onclick="openPrivacyPolicy()">
+        📄 プライバシーポリシーを見る
+      </button>
+      <p style="font-size:11.5px; color:var(--text-sub); margin:0; line-height:1.5;">
+        ※本アプリは家庭内の健康記録・可視化ツールであり、医療診断を行うものではありません。症状が気になるときは医療機関へご相談ください。
+      </p>
     </div>
     <div class="modal-footer">
       <button type="button" style="background:#eee; border:none; color:#333;" onclick="resetSettings()">標準に戻す</button>
@@ -1419,10 +1424,16 @@
     const downBand = Math.max(0.2, effectiveHalf * (1 + skewStrength * skew));
 
     const lowLimit = Math.round((mean - downBand) * 10) / 10;
-    const normalUpper = Math.round((mean + upBand) * 10) / 10;
-    const feverUpper = Math.round((mean + upBand + Math.max(0.3, upBand * 0.95)) * 10) / 10;
+    const normalUpper = Math.min(37.9, Math.round((mean + upBand) * 10) / 10);
 
-    return { upBand, downBand, lowLimit, normalUpper, feverUpper };
+    // 発熱(赤)ライン：原則「37.5℃以上 かつ 平熱+1.0℃以上」、上限38.0℃
+    let feverThreshold = Math.min(38.0, Math.max(37.5, Math.round((mean + 1.0) * 10) / 10));
+    if (feverThreshold <= normalUpper) {
+      feverThreshold = Math.min(38.0, Math.round((normalUpper + 0.1) * 10) / 10);
+    }
+    const feverUpper = Math.round((feverThreshold - 0.1) * 10) / 10;
+
+    return { upBand, downBand, lowLimit, normalUpper, feverUpper, feverThreshold };
   }
 
   function calcStats(kidRecords, kid) {
@@ -1459,22 +1470,28 @@
 
     const n = baseTemps.length;
     const sum = baseTemps.reduce((a, b) => a + b, 0);
-    let rawMean = sum / n;
+    const sampleMean = sum / n;
 
+    // customBaseの重みを引き戻し式にも一貫して適用する
+    let effectiveSum = sum;
+    let effectiveN = n;
     if (customBase !== null && n < 3) {
-      rawMean = (sum + customBase * 2) / (n + 2);
+      effectiveSum += customBase * 2;
+      effectiveN += 2;
     }
+    const rawMean = effectiveSum / effectiveN;
 
     let mean = rawMean;
     if (rawMean > 37.5) {
       const excess = rawMean - 37.5;
       const dynamicWeight = excess * 6.0;
-      mean = (sum + dynamicWeight * initialRef) / (n + dynamicWeight);
+      mean = (effectiveSum + dynamicWeight * initialRef) / (effectiveN + dynamicWeight);
     }
 
+    // sdは引き戻し後ではなく記録値自体の平均基準で算出する
     let sd = null;
     if (n >= 3) {
-      const variance = baseTemps.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / n;
+      const variance = baseTemps.reduce((acc, v) => acc + Math.pow(v - sampleMean, 2), 0) / n;
       sd = Math.sqrt(variance);
     }
 
@@ -1489,7 +1506,7 @@
   }
 
   function classifyTemp(temp, stats) {
-    if (temp > stats.feverUpper || temp >= 38.0) return 'fever';
+    if (temp >= stats.feverThreshold) return 'fever';
     if (temp > stats.normalUpper) return 'warn';
     return 'normal';
   }
@@ -1565,61 +1582,176 @@
 
   function normalizeBulkText(raw) {
     return raw
-      .replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+      .replace(/[０-９Ａ-Ｚａ-ｚ]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+      .replace(/\u3000/g, ' ')
       .replace(/．/g, '.')
       .replace(/：/g, ':')
-      .replace(/[（【［]/g, '(')
-      .replace(/[）】］]/g, ')');
+      .replace(/，/g, ',')
+      .replace(/([34]\d),(\d)/g, '$1.$2')
+      .replace(/(\d{1,2});(\d{2})/g, '$1:$2')
+      .replace(/[（【［「『〈《]/g, '(')
+      .replace(/[）】］」』〉》]/g, ')')
+      .replace(/[＊*・•●■◆◇○◎▶▷▸►※\-ー−―–—〜～/／|｜]+/g, ' ')
+      .replace(/°\s*[cC]|[℃°]|度/g, '℃')
+      .replace(/(\d{1,2})時半/g, '$1:30')
+      .replace(/(\d{1,2})時(\d{1,2})分?/g, (_, h, m) => `${parseInt(h, 10)}:${String(parseInt(m, 10)).padStart(2, '0')}`)
+      .replace(/(\d{1,2})時(?![\d:間])/g, '$1:00');
+  }
+
+  function isTimeOnlyLine(ln, times) {
+    let rem = ln;
+    [...times].sort((a, b) => b.start - a.start).forEach(t => {
+      rem = rem.slice(0, t.start) + rem.slice(t.end);
+    });
+    rem = rem.replace(/(検温|体温|測定|計測|熱|頃|ごろ|ころ|朝|昼|夕|夕方|夜|入室|登園|降園|お迎え|[()\s:,.])/g, '');
+    return rem.length <= 2;
+  }
+
+  function findTempsInLine(ln) {
+    const out = [];
+    const tempRe = /([34]\d(?:\.\d)?)/g;
+    const unitBlacklist = /^(?:\.\d|\d|\s*(?:cm|kg|g|ml|cc|%|点|回|歳|ヶ月|か月))/i;
+    let m;
+    while ((m = tempRe.exec(ln)) !== null) {
+      const s = m.index;
+      const e = s + m[0].length;
+      if (s > 0 && /[\d.]/.test(ln[s - 1])) continue;
+      // 時刻の分部分("12:34")だけを除外("体温:37.6"は残す)
+      if (s >= 2 && ln[s - 1] === ':' && /\d/.test(ln[s - 2])) continue;
+      const after = ln.slice(e, e + 6);
+      if (unitBlacklist.test(after)) continue;
+
+      const val = parseFloat(m[1]);
+      if (val < 34.0 || val > 43.0) continue;
+
+      const hasDot = m[1].includes('.');
+      const hasUnit = /^\s*℃/.test(after);
+      if (!hasDot && !hasUnit) continue;
+
+      out.push({ start: s, end: e, val });
+    }
+    return out;
+  }
+
+  function findTimesInLine(ln) {
+    const out = [];
+    const timeRe = /(午前|午後|AM|PM|am|pm)?\s*(\d{1,2}):(\d{2})/g;
+    let m;
+    while ((m = timeRe.exec(ln)) !== null) {
+      const s = m.index;
+      const e = s + m[0].length;
+      if (e < ln.length && /[\d:]/.test(ln[e])) continue;
+      const dStart = s + m[0].indexOf(m[2]);
+      if (dStart > 0 && /\d/.test(ln[dStart - 1])) continue;
+
+      const ampm = (m[1] || '').toLowerCase();
+      let hh = parseInt(m[2], 10);
+      const mm = parseInt(m[3], 10);
+      if (hh < 0 || hh > 23 || mm < 0 || mm > 59) continue;
+      if ((ampm === '午後' || ampm === 'pm') && hh >= 1 && hh <= 11) hh += 12;
+      else if ((ampm === '午前' || ampm === 'am') && hh === 12) hh = 0;
+
+      out.push({
+        start: s,
+        end: e,
+        time: `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`
+      });
+    }
+    return out;
   }
 
   function parseTempEntries(rawText) {
-    const text = normalizeBulkText(rawText);
+    const norm = normalizeBulkText(rawText);
+    const lines = norm.split(/\r?\n/).map(ln => ln.trim()).filter(Boolean);
+    const noiseBetweenRe = /[。！？!?]|給食|昼食|夕食|おやつ|排便|排尿|おしっこ|うんち|お昼寝|睡眠|入眠|起床|ミルク|完食/;
+
     const results = [];
     const seen = new Set();
-
-    const p1 = /([34]\d\.\d)\s*(?:℃|°C|°|度)?\s*\(?\s*(\d{1,2})[:時](\d{2})\s*分?\)?/g;
-    let m;
-    while ((m = p1.exec(text)) !== null) {
-      const temp = parseFloat(m[1]);
-      const hh = parseInt(m[2], 10);
-      const mm = parseInt(m[3], 10);
-      if (temp >= 34.0 && temp <= 43.0 && hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) {
-        const timeStr = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
-        const key = `${timeStr}_${temp.toFixed(1)}`;
-        if (!seen.has(key)) {
-          seen.add(key);
-          results.push({ checked: true, time: timeStr, temp: temp.toFixed(1), memo: '保育園検温' });
-        }
+    const pushEntry = (timeStr, tempVal, estimated = false) => {
+      const tempFixed = tempVal.toFixed(1);
+      const key = `${timeStr}_${tempFixed}`;
+      if (!estimated) {
+        if (seen.has(key)) return;
+        seen.add(key);
       }
-    }
+      results.push({
+        checked: true,
+        time: timeStr,
+        temp: tempFixed,
+        memo: estimated ? '保育園検温（時刻要確認）' : '保育園検温'
+      });
+    };
 
-    if (results.length === 0) {
-      const p2 = /(\d{1,2})[:時](\d{2})\s*分?\s*\)?\s*[:\-]?\s*([34]\d\.\d)\s*(?:℃|°C|°|度)?/g;
-      while ((m = p2.exec(text)) !== null) {
-        const hh = parseInt(m[1], 10);
-        const mm = parseInt(m[2], 10);
-        const temp = parseFloat(m[3]);
-        if (temp >= 34.0 && temp <= 43.0 && hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59) {
-          const timeStr = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
-          const key = `${timeStr}_${temp.toFixed(1)}`;
-          if (!seen.has(key)) {
-            seen.add(key);
-            results.push({ checked: true, time: timeStr, temp: temp.toFixed(1), memo: '保育園検温' });
+    const lineData = lines.map(ln => ({
+      ln,
+      temps: findTempsInLine(ln),
+      times: findTimesInLine(ln),
+      usedTemp: new Set(),
+      usedTime: new Set()
+    }));
+
+    // 1. 同一行で近い距離(12文字以内)かつ別項目を挟まないペアを結合
+    lineData.forEach(d => {
+      const pairs = [];
+      d.temps.forEach((tp, ti) => {
+        d.times.forEach((tm, mi) => {
+          let dist = 0;
+          let between = '';
+          if (tp.end <= tm.start) {
+            dist = tm.start - tp.end;
+            between = d.ln.slice(tp.end, tm.start);
+          } else if (tm.end <= tp.start) {
+            dist = tp.start - tm.end;
+            between = d.ln.slice(tm.end, tp.start);
           }
-        }
+          if (dist <= 12 && !noiseBetweenRe.test(between)) {
+            pairs.push({ dist, ti, mi });
+          }
+        });
+      });
+      pairs.sort((a, b) => a.dist - b.dist);
+      pairs.forEach(p => {
+        if (d.usedTemp.has(p.ti) || d.usedTime.has(p.mi)) return;
+        d.usedTemp.add(p.ti);
+        d.usedTime.add(p.mi);
+        pushEntry(d.times[p.mi].time, d.temps[p.ti].val, false);
+      });
+    });
+
+    // 2. コピペで時刻行と体温行が別行に分かれた場合のみ隣接行と結合
+    for (let i = 0; i < lineData.length - 1; i++) {
+      const a = lineData[i];
+      const b = lineData[i + 1];
+      const aUT = a.temps.map((_, k) => k).filter(k => !a.usedTemp.has(k));
+      const aUM = a.times.map((_, k) => k).filter(k => !a.usedTime.has(k));
+      const bUT = b.temps.map((_, k) => k).filter(k => !b.usedTemp.has(k));
+      const bUM = b.times.map((_, k) => k).filter(k => !b.usedTime.has(k));
+
+      if (aUM.length && !aUT.length && bUT.length && !bUM.length && isTimeOnlyLine(a.ln, a.times)) {
+        const mi = aUM[aUM.length - 1];
+        const ti = bUT[0];
+        a.usedTime.add(mi);
+        b.usedTemp.add(ti);
+        pushEntry(a.times[mi].time, b.temps[ti].val, false);
+      } else if (aUT.length && !aUM.length && bUM.length && !bUT.length && isTimeOnlyLine(b.ln, b.times)) {
+        const ti = aUT[aUT.length - 1];
+        const mi = bUM[0];
+        a.usedTemp.add(ti);
+        b.usedTime.add(mi);
+        pushEntry(b.times[mi].time, a.temps[ti].val, false);
       }
     }
 
-    if (results.length === 0) {
-      const p3 = /([34]\d\.\d)\s*(?:℃|°C|°|度)/g;
-      while ((m = p3.exec(text)) !== null) {
-        const temp = parseFloat(m[1]);
-        if (temp >= 34.0 && temp <= 43.0) {
-          results.push({ checked: true, time: '09:00', temp: temp.toFixed(1), memo: '保育園検温' });
+    // 3. 時刻が見つからなかった体温だけ仮時刻(09:00)＋要確認メモで拾う
+    lineData.forEach(d => {
+      d.temps.forEach((tp, ti) => {
+        if (!d.usedTemp.has(ti)) {
+          pushEntry('09:00', tp.val, true);
         }
-      }
-    }
+      });
+    });
 
+    results.sort((a, b) => a.time.localeCompare(b.time));
     return results;
   }
 
@@ -1778,18 +1910,21 @@
 
     const latest = sortedRecords[sortedRecords.length - 1];
     const level = classifyTemp(latest.temp, stats);
-    const diff = latest.temp - stats.mean;
+    const diff = Math.round((latest.temp - stats.mean) * 10) / 10;
     const diffStr = (diff >= 0 ? '+' : '') + diff.toFixed(1) + '℃';
 
     if (level === 'fever') {
       card.classList.add('fever');
       badge.textContent = `最新 ${latest.temp.toFixed(1)}℃（平熱平均 ${diffStr}）`;
       msg.textContent = 'お熱が出ているよ！無理せずゆっくり休もう';
-      sub.textContent = `いつもの平熱ゾーン（〜${stats.normalUpper.toFixed(1)}℃）を大きく超えています`;
+      sub.textContent = `発熱の目安（${stats.feverThreshold.toFixed(1)}℃〜）に達しています`;
     } else if (level === 'warn') {
       card.classList.add('warn');
       badge.textContent = `最新 ${latest.temp.toFixed(1)}℃（平熱平均 ${diffStr}）`;
-      if (latest.temp < 37.5) {
+      if (diff >= 1.0) {
+        msg.textContent = `平熱よりかなり高め（${diffStr}）！発熱のサインかも`;
+        sub.textContent = `普段の平熱（${stats.mean.toFixed(1)}℃前後）より1.0℃以上高くなっています`;
+      } else if (latest.temp < 37.5) {
         msg.textContent = '37.5℃未満だけど、この子にしては少し高いよ！';
         sub.textContent = `普段の平熱（${stats.mean.toFixed(1)}℃前後）より高めです。熱の上がり始めかも`;
       } else {
@@ -1883,7 +2018,7 @@
     const byDate = {};
     ascRecords.forEach(r => {
       if (!byDate[r.date]) byDate[r.date] = [];
-      b:Date[r.date].push(r);
+      byDate[r.date].push(r);
     });
     const datesDesc = Object.keys(byDate).sort((a, b) => b.localeCompare(a)).slice(0, 5);
     const lines = [
@@ -2017,7 +2152,7 @@
 
     const temps = data.map(d => d.temp);
     const minT = Math.min(35.5, Math.floor((Math.min(...temps, stats.lowLimit) - 0.2) * 10) / 10);
-    const maxT = Math.max(38.5, Math.ceil((Math.max(...temps, stats.feverUpper) + 0.2) * 10) / 10);
+    const maxT = Math.max(38.5, Math.ceil((Math.max(...temps, stats.feverThreshold) + 0.2) * 10) / 10);
     const yOf = t => padT + plotH - ((t - minT) / (maxT - minT)) * plotH;
     const xOf = i => data.length === 1 ? padL + plotW / 2 : padL + (i / (data.length - 1)) * plotW;
 
@@ -2466,14 +2601,22 @@
   }
 
   function exportJsonFile() {
-    const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+    const jsonText = JSON.stringify(appData, null, 2);
+    const { date } = getNowStrings();
+    const fileName = `netsukeihyo_${date}.json`;
+
+    if (typeof window.AndroidBridge !== 'undefined' && typeof window.AndroidBridge.onBlobTextReady === 'function') {
+      window.AndroidBridge.onBlobTextReady(jsonText, fileName);
+      return;
+    }
+
+    const blob = new Blob([jsonText], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    const { date } = getNowStrings();
     a.href = url;
-    a.download = `netsukeihyo_${date}.json`;
+    a.download = fileName;
     a.click();
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
     showToast('バックアップファイルを保存しました');
   }
 
@@ -2533,6 +2676,51 @@
   initTempDrumOptions();
   checkIncomingShare();
   resetToNow(false);
+  const PRIVACY_POLICY_URL = 'https://kawashizuapp-droid.github.io/privacy-policy/';
+
+  function openPrivacyPolicy() {
+    if (!PRIVACY_POLICY_URL) {
+      showToast('プライバシーポリシーのURLが未設定です');
+      return;
+    }
+    if (isAndroidApp()) {
+      window.location.href = PRIVACY_POLICY_URL;
+    } else {
+      window.open(PRIVACY_POLICY_URL, '_blank', 'noopener,noreferrer');
+    }
+  }
+
+  window.handleAndroidBack = function() {
+    const simpleModals = ['editModal', 'bulkImportModal', 'importCodeModal', 'settingsModal'];
+    for (const id of simpleModals) {
+      const el = document.getElementById(id);
+      if (el && el.classList.contains('open')) {
+        closeModal(id);
+        return true;
+      }
+    }
+
+    const kidModal = document.getElementById('kidModal');
+    if (kidModal && kidModal.classList.contains('open')) {
+      const step2 = document.getElementById('kidAddStep2');
+      const step1 = document.getElementById('kidAddStep1');
+      if (step2 && step2.style.display !== 'none') {
+        showKidStep(1);
+        return true;
+      }
+      if (step1 && step1.style.display !== 'none') {
+        if (appData.kids.length > 0) {
+          showKidStep(0);
+          return true;
+        }
+        return false;
+      }
+      closeModal('kidModal');
+      return true;
+    }
+
+    return false;
+  };
   renderAll();
   if (appData.kids.length === 0) {
     showKidStep(1);
