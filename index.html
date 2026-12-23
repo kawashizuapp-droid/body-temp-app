@@ -158,6 +158,7 @@
       font-weight: 700;
       margin: 0 0 4px;
       color: var(--text);
+      white-space: pre-line;
     }
     .status-sub {
       font-size: 12px;
@@ -872,6 +873,9 @@
         <span class="stat-val" id="statRange">--.- 〜 --.- ℃</span>
       </div>
     </div>
+    <p style="font-size:11px; color:var(--text-sub); text-align:center; margin:6px 0 0;">
+      ※1日ごとの最低体温をもとに計算<br>（元気な日の記録があるほど精度が上がります）
+    </p>
   </section>
 
   <section class="card">
@@ -1916,28 +1920,28 @@
     if (level === 'fever') {
       card.classList.add('fever');
       badge.textContent = `最新 ${latest.temp.toFixed(1)}℃（平熱平均 ${diffStr}）`;
-      msg.textContent = 'お熱が出ているよ！無理せずゆっくり休もう';
+      msg.textContent = 'お熱が出ているよ！\n無理せずゆっくり休もう';
       sub.textContent = `発熱の目安（${stats.feverThreshold.toFixed(1)}℃〜）に達しています`;
     } else if (level === 'warn') {
       card.classList.add('warn');
       badge.textContent = `最新 ${latest.temp.toFixed(1)}℃（平熱平均 ${diffStr}）`;
       if (diff >= 1.0) {
-        msg.textContent = `平熱よりかなり高め（${diffStr}）！発熱のサインかも`;
+        msg.textContent = `平熱よりかなり高め\n（${diffStr}）！発熱のサインかも`;
         sub.textContent = `普段の平熱（${stats.mean.toFixed(1)}℃前後）より1.0℃以上高くなっています`;
       } else if (latest.temp < 37.5) {
-        msg.textContent = '37.5℃未満だけど、この子にしては少し高いよ！';
+        msg.textContent = '37.5℃未満だけど、\nこの子にしては少し高いよ！';
         sub.textContent = `普段の平熱（${stats.mean.toFixed(1)}℃前後）より高めです。熱の上がり始めかも`;
       } else {
-        msg.textContent = 'いつもより少し高いよ（こまめに様子を見よう）';
+        msg.textContent = 'いつもより少し高いよ\n（こまめに様子を見よう）';
         sub.textContent = `いつもの平熱ゾーン（〜${stats.normalUpper.toFixed(1)}℃）より少し上です`;
       }
     } else {
       badge.textContent = `最新 ${latest.temp.toFixed(1)}℃（平熱平均 ${diffStr}）`;
       if (latest.temp >= 37.5) {
-        msg.textContent = '37.5℃以上あるけど、この子の平熱の範囲内だよ！';
+        msg.textContent = '37.5℃以上あるけど、\nこの子の平熱の範囲内だよ！';
         sub.textContent = '一般的な目安（37.5℃）より高めですが、普段の平熱範囲内なので様子を見やすい目安です';
       } else if (latest.temp < stats.lowLimit) {
-        msg.textContent = 'いつもより少し低めだよ（体を冷やさないでね）';
+        msg.textContent = 'いつもより少し低めだよ\n（体を冷やさないでね）';
         sub.textContent = `普段の平均（${stats.mean.toFixed(1)}℃）より少し低めの体温です`;
       } else {
         msg.textContent = 'いつもの平熱だよ！元気に過ごせそう';
